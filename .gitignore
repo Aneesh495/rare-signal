@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+
+# Node / Web build output
+node_modules/
+web/dist/
+
+# Go build output
+verifier/bin/
+
+# Generated runtime artifacts & large datasets
+artifacts/
+data/generated/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.DS_Store
+*.log
+
+# Never commit private scratch or local secrets
+.env
+.env.*
+*secret*
+*credential*

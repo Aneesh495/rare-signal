@@ -1,0 +1,11 @@
+{
+  "name": "rare-signal-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "build": "bun build web/src/main.ts --outfile web/dist/app.js --bundle --format=esm",
+    "lint:prose": "node -e \"console.log('Use make check-prose')\""
+  }
+}
