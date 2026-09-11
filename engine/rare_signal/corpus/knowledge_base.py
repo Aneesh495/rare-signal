@@ -1,0 +1,72 @@
+"""Unified KnowledgeBase assembling curated entities, aliases, and collision lookups."""
+
+from __future__ import annotations
+
+from rare_signal.corpus.curated_data import (
+    load_astronomy_entities,
+    load_biology_entities,
+    load_chemistry_entities,
+    load_geography_entities,
+    load_history_entities,
+    load_language_culinary_games_math_entities,
+    load_literature_mythology_entities,
+    load_music_arts_architecture_entities,
+)
+from rare_signal.corpus.schema import canonical_json_bytes, sha256_hex
+from rare_signal.models_types import CanonicalEntity
+from rare_signal.normalization.aliases import AliasCollisionIndex
+from rare_signal.normalization.canonicalizer import CanonicalNormalizer
+
+
+class KnowledgeBase:
+    """In-memory indexed entity knowledge base with canonical collision tracking."""
+
+    def __init__(self, entities: list[CanonicalEntity]) -> None:
+        self.entities: list[CanonicalEntity] = list(entities)
+        self.by_id: dict[str, CanonicalEntity] = {}
+        self.by_type: dict[str, list[CanonicalEntity]] = {}
+        self.by_category: dict[str, list[CanonicalEntity]] = {}
+        self.by_surface: dict[str, list[CanonicalEntity]] = {}
+        self.collision_index = AliasCollisionIndex()
+
+        for ent in self.entities:
+            if ent.canonical_id in self.by_id:
+                raise ValueError(f"Duplicate canonical_id detected: {ent.canonical_id}")
+            self.by_id[ent.canonical_id] = ent
+            self.by_type.setdefault(ent.entity_type, []).append(ent)
+            for cat in ent.categories:
+                self.by_category.setdefault(cat, []).append(ent)
+            for alias in ent.aliases:
+                self.by_surface.setdefault(alias.normalized, []).append(ent)
+                self.collision_index.register(
+                    alias.normalized, ent.canonical_id, ent.entity_type
+                )
+            # Also register normalized display name if absent
+            if ent.normalized_name not in {a.normalized for a in ent.aliases}:
+                self.by_surface.setdefault(ent.normalized_name, []).append(ent)
+                self.collision_index.register(
+                    ent.normalized_name, ent.canonical_id, ent.entity_type
+                )
+
+        self.normalizer = CanonicalNormalizer(collision_index=self.collision_index)
+
+    @classmethod
+    def build_curated(cls) -> KnowledgeBase:
+        """Assemble the full curated KnowledgeBase across all 12 domain categories."""
+        all_entities: list[CanonicalEntity] = []
+        all_entities.extend(load_geography_entities())
+        all_entities.extend(load_chemistry_entities())
+        all_entities.extend(load_astronomy_entities())
+        all_entities.extend(load_biology_entities())
+        all_entities.extend(load_history_entities())
+        all_entities.extend(load_literature_mythology_entities())
+        all_entities.extend(load_music_arts_architecture_entities())
+        all_entities.extend(load_language_culinary_games_math_entities())
+        return cls(all_entities)
+
+    def digest(self) -> str:
+        payload = [e.to_dict() for e in sorted(self.entities, key=lambda x: x.canonical_id)]
+        return sha256_hex(canonical_json_bytes(payload))
+
+    def categories(self) -> tuple[str, ...]:
+        return tuple(sorted(self.by_category.keys()))
