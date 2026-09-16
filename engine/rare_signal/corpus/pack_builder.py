@@ -193,7 +193,7 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
                 (f"Name a mineral starting with {min_init.upper()}", "en", False, False),
                 (f"Give a mineral beginning with {min_init.upper()}", "en", False, False),
                 (f"Identify a gemstone or mineral starting with {min_init.upper()}", "en", False, False),
-                (f"Name a mineral without the letter a", "en", False, False),
+                (f"Name a mineral starting with {min_init.upper()} without the letter z", "en", False, False),
             ],
         )
 
@@ -204,9 +204,9 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
             "Astronomy & Space",
             [
                 (f"type:natural_satellite parent_planet={planet_parent}", "en", False, False),
-                (f"Name a moon with double letters", "en", False, False),
-                (f"Name a moon discovered before 1900", "en", False, False),
-                (f"Name a moon or star", "en", True, False),
+                (f"type:natural_satellite parent_planet={planet_parent} length_min=4", "en", False, False),
+                (f"type:natural_satellite parent_planet={planet_parent} not_contains=z", "en", False, False),
+                (f"type:natural_satellite parent_planet={planet_parent} length_max=9", "en", False, False),
             ],
         )
     for init in ("a", "b", "c", "d", "e", "h", "i", "m", "n", "o", "p", "r", "s", "t", "u", "v"):
@@ -228,7 +228,7 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
                 (f"type:constellation hemisphere={hemi}", "en", False, False),
                 (f"type:constellation hemisphere={hemi} length_min=5", "en", False, False),
                 (f"type:constellation hemisphere={hemi} not_contains=e", "en", False, False),
-                (f"Name a constellation ending in a", "en", False, False),
+                (f"type:constellation hemisphere={hemi} ends_with=a", "en", False, False),
             ],
         )
     for ln in (2, 4, 5, 6, 7, 8, 9, 10):
@@ -273,9 +273,9 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
                 "Biology & Nature",
                 [
                     (f"type:dinosaur diet={diet} period={period}", "en", False, False),
-                    (f"type:dinosaur diet={diet} length_min=9", "en", False, False),
-                    (f"Name a dinosaur ending in us", "en", False, False),
-                    (f"Name a dinosaur containing r", "en", False, False),
+                    (f"type:dinosaur diet={diet} period={period} length_min=9", "en", False, False),
+                    (f"type:dinosaur diet={diet} period={period} ends_with=us", "en", False, False),
+                    (f"type:dinosaur diet={diet} period={period} contains=r", "en", False, False),
                 ],
             )
 
@@ -287,8 +287,8 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
             [
                 (f"type:historical_ruler era={era}", "en", False, False),
                 (f"type:historical_ruler era={era} length_min=6", "en", False, False),
-                (f"Name a monarch or ruler before 1500", "en", True, False),
-                (f"Name a historical ruler ending in a", "en", False, False),
+                (f"type:historical_ruler era={era} not_contains=z", "en", False, False),
+                (f"type:historical_ruler era={era} contains=a", "en", False, False),
             ],
         )
     for cont in ("Europe", "Asia", "Africa"):
@@ -332,9 +332,9 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
             "Literature & Mythology",
             [
                 (f"type:literary_work genre={genre}", "en", False, False),
-                (f"Name a Shakespeare play written before 1615", "en", False, False),
-                (f"Name a Shakespeare play without the letter a", "en", False, False),
-                (f"Name a novel or book after 1800", "en", True, False),
+                (f"type:literary_work genre={genre} not_contains=z", "en", False, False),
+                (f"type:literary_work genre={genre} length_min=5", "en", False, False),
+                (f"type:literary_work genre={genre} contains=e", "en", False, False),
             ],
         )
     for init in ("a", "b", "c", "f", "h", "j", "m", "o", "p", "s", "t", "z"):
@@ -357,8 +357,8 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
             [
                 (f"type:musical_instrument family={fam}", "en", False, False),
                 (f"type:musical_instrument family={fam} not_contains=e", "en", False, False),
-                (f"Name a musical instrument containing o", "en", False, False),
-                (f"Name a musical instrument with double letters", "en", False, False),
+                (f"type:musical_instrument family={fam} contains=o", "en", False, False),
+                (f"type:musical_instrument family={fam} length_min=4", "en", False, False),
             ],
         )
     for init in ("a", "b", "c", "d", "e", "g", "h", "j", "k", "l", "m", "o", "p", "s", "t", "v", "w"):
@@ -381,8 +381,8 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
             [
                 (f"Name a landmark in {cont}", "en", False, False),
                 (f"Name a landmark in {cont} before 1500", "en", False, False),
-                (f"Name an architectural style", "en", False, False),
-                (f"Name a landmark or architectural style containing a", "en", True, False),
+                (f"Name a landmark in {cont} ending in a", "en", False, False),
+                (f"Name a landmark or architectural style in {cont}", "en", True, False),
             ],
         )
     for ln in (5, 6, 7, 8, 9, 10, 11, 12):
@@ -392,8 +392,8 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
             [
                 (f"Name a landmark with {ln} letters", "en", False, False),
                 (f"Name an architectural style with {ln} letters", "en", False, False),
-                (f"Name a landmark ending in a", "en", False, False),
-                (f"Name a landmark starting with C", "en", False, False),
+                (f"Name a landmark of {ln} letters containing a", "en", False, False),
+                (f"Name a landmark of {ln} letters without z", "en", False, False),
             ],
         )
 
@@ -405,8 +405,8 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
             [
                 (f"Name a language starting with {init.upper()}", "en", False, False),
                 (f"Nommer une langue commencant par {init}", "fr", False, True),
-                (f"Name a language in Asia", "en", False, False),
-                (f"Name a writing system or alphabet", "en", True, False),
+                (f"Identify a language beginning with {init.upper()}", "en", False, False),
+                (f"Name a language or writing system starting with {init.upper()}", "en", True, False),
             ],
         )
     for cont in ("Europe", "Asia", "Africa", "South America", "North America"):
@@ -415,9 +415,9 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
             "Language & Linguistics",
             [
                 (f"Name a language in {cont}", "en", False, False),
-                (f"type:language isolate=true", "en", False, False),
-                (f"Name a language ending in e", "en", False, False),
-                (f"Name a language without the letter a", "en", False, False),
+                (f"Name a language from {cont} containing a", "en", False, False),
+                (f"Name a language in {cont} ending in e", "en", False, False),
+                (f"Name a language in {cont} without the letter z", "en", False, False),
             ],
         )
 
@@ -428,10 +428,10 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
                 f"food_{kind}_{cont.lower()}",
                 "Food & Culinary",
                 [
-                    (f"type:food_item kind={kind}", "en", False, False),
                     (f"type:food_item kind={kind} continent={cont.lower()}", "en", False, False),
-                    (f"Name a {kind} ending in a", "en", False, False),
-                    (f"Name a {kind} containing r", "en", False, False),
+                    (f"type:food_item kind={kind} continent={cont.lower()} length_min=4", "en", False, False),
+                    (f"type:food_item kind={kind} continent={cont.lower()} not_contains=z", "en", False, False),
+                    (f"type:food_item kind={kind} continent={cont.lower()} length_max=10", "en", False, False),
                 ],
             )
     for init in ("a", "b", "c", "h", "o", "r", "s", "t"):
@@ -442,7 +442,7 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
                 (f"Name a cheese starting with {init.upper()}", "en", False, False),
                 (f"Name a spice starting with {init.upper()}", "en", False, False),
                 (f"Name a pasta starting with {init.upper()}", "en", False, False),
-                (f"Name a dish or food containing o", "en", True, False),
+                (f"Name a dish or food starting with {init.upper()}", "en", True, False),
             ],
         )
 
@@ -464,9 +464,9 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
             "Sports & Games",
             [
                 (f"Name a sport or game with {ln} letters", "en", True, False),
-                (f"type:sport_or_game olympic=true", "en", False, False),
-                (f"type:sport_or_game board_game=true", "en", False, False),
-                (f"type:chess_opening first_move=e4", "en", False, False),
+                (f"type:sport_or_game length_exact={ln} not_contains=z", "en", False, False),
+                (f"type:sport_or_game length_exact={ln} contains=a", "en", False, False),
+                (f"type:chess_opening length_min={ln}", "en", False, False),
             ],
         )
 
@@ -479,7 +479,7 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
                 (f"Name a programming language starting with {init.upper()}", "en", False, False),
                 (f"Name a polyhedron starting with {init.upper()}", "en", False, False),
                 (f"Name a mathematician or scientist starting with {init.upper()}", "en", True, False),
-                (f"Name a programming language after 1985", "en", False, False),
+                (f"Name a programming language starting with {init.upper()} after 1970", "en", False, False),
             ],
         )
     for para in ("functional", "systems", "logic", "array", "concurrent", "multi"):
@@ -488,9 +488,9 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
             "Computing & Mathematics",
             [
                 (f"type:programming_language paradigm={para}", "en", False, False),
-                (f"type:programming_language length_max=5", "en", False, False),
-                (f"type:mathematical_concept kind=polyhedron", "en", False, False),
-                (f"Name a programming language without the letter a", "en", False, False),
+                (f"type:programming_language paradigm={para} length_max=7", "en", False, False),
+                (f"type:programming_language paradigm={para} not_contains=z", "en", False, False),
+                (f"type:programming_language paradigm={para} length_min=3", "en", False, False),
             ],
         )
 
@@ -646,12 +646,19 @@ def build_annotated_prompt_pack(
         else:
             split_map[fid] = "untouched_holdout"
 
+    from rare_signal.normalization.unicode_fold import fold_unicode
+
     prompts: list[PromptInstance] = []
+    seen_norm_prompts: set[str] = set()
     base_dt = datetime(2026, 10, 1, 0, 0, 0, tzinfo=timezone.utc)
     counter = 0
 
     for spec_idx, tmpl in enumerate(catalog):
         for p_idx, (ptext, lang, is_amb, is_multi) in enumerate(tmpl.paraphrases):
+            norm_pt = fold_unicode(ptext)
+            if norm_pt in seen_norm_prompts:
+                continue
+            seen_norm_prompts.add(norm_pt)
             comp = compiler.compile(ptext)
             if not comp.is_valid:
                 continue
