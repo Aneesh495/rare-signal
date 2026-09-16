@@ -1,0 +1,131 @@
+/* Responsive Application Shell, Header Navigation, and Multi-Column Workspaces */
+
+.rs-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.rs-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 24px;
+  background: rgba(7, 19, 31, 0.92);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.rs-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rs-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-teal));
+  color: #03111d;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.rs-brand-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.rs-brand-sub {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.rs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rs-nav-btn {
+  padding: 7px 13px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.rs-nav-btn:hover {
+  background: var(--bg-panel);
+  color: var(--text-primary);
+}
+
+.rs-nav-btn[aria-selected="true"] {
+  background: var(--bg-elevated);
+  border-color: var(--border-strong);
+  color: var(--accent-cyan);
+  font-weight: 600;
+}
+
+.rs-status-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.rs-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 20px 24px 40px;
+}
+
+.rs-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.rs-grid-equal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.rs-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+@media (max-width: 980px) {
+  .rs-grid-2,
+  .rs-grid-equal {
+    grid-template-columns: 1fr;
+  }
+  .rs-header {
+    padding: 10px 14px;
+  }
+  .rs-main {
+    padding: 14px;
+  }
+}
