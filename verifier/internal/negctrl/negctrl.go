@@ -1,0 +1,273 @@
+package negctrl
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+
+	"github.com/Aneesh495/rare-signal/verifier/internal/manifest"
+	"github.com/Aneesh495/rare-signal/verifier/internal/report"
+)
+
+type NegativeControlOutcome struct {
+	Name               string `json:"name"`
+	ExpectedCode       string `json:"expected_code"`
+	ObservedCode       string `json:"observed_code"`
+	RejectedAsExpected bool   `json:"rejected_as_expected"`
+	Detail             string `json:"detail"`
+}
+
+type NegativeControlsSummary struct {
+	AllPassed bool                     `json:"all_passed"`
+	Total     int                      `json:"total"`
+	Controls  []NegativeControlOutcome `json:"controls"`
+}
+
+func copyDir(src, dst string) error {
+	return filepath.Walk(src, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(src, path)
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(dst, rel)
+		if info.IsDir() {
+			return os.MkdirAll(target, 0755)
+		}
+		in, err := os.Open(path)
+		if err != nil {
+			return err
+		}
+		defer in.Close()
+		out, err := os.Create(target)
+		if err != nil {
+			return err
+		}
+		defer out.Close()
+		_, err = io.Copy(out, in)
+		return err
+	})
+}
+
+func mutateJSONFile(path string, mutator func(any) any) error {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	var obj any
+	if err := json.Unmarshal(raw, &obj); err != nil {
+		return err
+	}
+	updated := mutator(obj)
+	out, err := json.MarshalIndent(updated, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(out, '\n'), 0644)
+}
+
+func RunNegativeControls(validBundleDir string) (NegativeControlsSummary, error) {
+	type controlSpec struct {
+		name         string
+		expectedCode string
+		rehash       bool
+		mutate       func(dir string) error
+	}
+
+	specs := []controlSpec{
+		{
+			name:         "nc1_leaked_split_family",
+			expectedCode: "SPLIT_LEAKAGE",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "prompt_ledger.json"), func(v any) any {
+					arr := v.([]any)
+					// Mutate a train entry to share family_id with a test entry
+					var testFam string
+					for _, item := range arr {
+						m := item.(map[string]any)
+						if m["split"] == "test" {
+							testFam = m["family_id"].(string)
+							break
+						}
+					}
+					for _, item := range arr {
+						m := item.(map[string]any)
+						if m["split"] == "train" {
+							m["family_id"] = testFam
+							break
+						}
+					}
+					return arr
+				})
+			},
+		},
+		{
+			name:         "nc2_alias_double_count",
+			expectedCode: "ALIAS_DOUBLE_COUNT",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "ranked_recommendations.json"), func(v any) any {
+					root := v.(map[string]any)
+					samples := root["samples"].([]any)
+					for _, s := range samples {
+						sm := s.(map[string]any)
+						resp := sm["response"].(map[string]any)
+						cands := resp["candidates"].([]any)
+						if len(cands) >= 2 {
+							c0 := cands[0].(map[string]any)
+							c1 := cands[1].(map[string]any)
+							c1["canonical_id"] = c0["canonical_id"]
+							break
+						}
+					}
+					return root
+				})
+			},
+		},
+		{
+			name:         "nc3_score_tampering",
+			expectedCode: "SCORE_RECOMPUTATION_MISMATCH",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "round_replay.json"), func(v any) any {
+					root := v.(map[string]any)
+					rs := root["round_state"].(map[string]any)
+					rs["total_points"] = 9999
+					return root
+				})
+			},
+		},
+		{
+			name:         "nc4_blind_hidden_answer_leak",
+			expectedCode: "BLIND_LEAK_OR_TIMING_VIOLATION",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "round_replay.json"), func(v any) any {
+					root := v.(map[string]any)
+					rs := root["round_state"].(map[string]any)
+					rs["blind_mode"] = true
+					prompts := rs["prompts"].([]any)
+					p0 := prompts[0].(map[string]any)
+					// Mark labels unrevealed while keeping evaluation & top_editorial_ids exposed
+					p0["labels_revealed"] = false
+					return root
+				})
+			},
+		},
+		{
+			name:         "nc5_unsupported_confidence",
+			expectedCode: "UNSUPPORTED_CONFIDENCE",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "ranked_recommendations.json"), func(v any) any {
+					root := v.(map[string]any)
+					samples := root["samples"].([]any)
+					for _, s := range samples {
+						sm := s.(map[string]any)
+						resp := sm["response"].(map[string]any)
+						cands := resp["candidates"].([]any)
+						for _, c := range cands {
+							cm := c.(map[string]any)
+							evAg := cm["evidence_against"].([]any)
+							if len(evAg) > 0 {
+								cm["p_accepted"] = 0.99
+								return root
+							}
+						}
+						if len(cands) > 0 {
+							cm := cands[0].(map[string]any)
+							cm["evidence_against"] = []any{
+								map[string]any{
+									"rule_id":          "injected:conflict",
+									"direction":        "against",
+									"summary":          "Conflicting evidence injected",
+									"epistemic_status": "exact_proof",
+								},
+							}
+							cm["p_accepted"] = 0.99
+							return root
+						}
+					}
+					return root
+				})
+			},
+		},
+		{
+			name:         "nc6_corrupt_manifest_hash",
+			expectedCode: "MANIFEST_HASH_MISMATCH",
+			rehash:       false,
+			mutate: func(dir string) error {
+				p := filepath.Join(dir, "corpus_report.json")
+				raw, err := os.ReadFile(p)
+				if err != nil {
+					return err
+				}
+				// Replace one digit in-place so byte size stays identical and SHA-256 catches tamper
+				tampered := bytes.Replace(raw, []byte(`"passed": true`), []byte(`"passed":true `), 1)
+				if bytes.Equal(raw, tampered) {
+					tampered = bytes.Replace(raw, []byte("652"), []byte("653"), 1)
+				}
+				return os.WriteFile(p, tampered, 0644)
+			},
+		},
+		{
+			name:         "nc7_missing_manifested_entry",
+			expectedCode: "MISSING_FILE",
+			rehash:       false,
+			mutate: func(dir string) error {
+				return os.Remove(filepath.Join(dir, "retrieval_bench.json"))
+			},
+		},
+	}
+
+	results := make([]NegativeControlOutcome, 0, len(specs))
+	allOK := true
+
+	for _, sp := range specs {
+		tmpDir, err := os.MkdirTemp("", "rs_negctrl_")
+		if err != nil {
+			return NegativeControlsSummary{}, err
+		}
+		if err := copyDir(validBundleDir, tmpDir); err != nil {
+			os.RemoveAll(tmpDir)
+			return NegativeControlsSummary{}, err
+		}
+		if err := sp.mutate(tmpDir); err != nil {
+			os.RemoveAll(tmpDir)
+			return NegativeControlsSummary{}, fmt.Errorf("%s mutate: %w", sp.name, err)
+		}
+		if sp.rehash {
+			if err := manifest.RecomputeAndWriteManifest(tmpDir); err != nil {
+				os.RemoveAll(tmpDir)
+				return NegativeControlsSummary{}, fmt.Errorf("%s rehash: %w", sp.name, err)
+			}
+		}
+
+		rep := report.VerifyBundleDir(tmpDir)
+		os.RemoveAll(tmpDir)
+
+		matched := !rep.Passed && rep.FailureCode == sp.expectedCode
+		if !matched {
+			allOK = false
+		}
+		results = append(results, NegativeControlOutcome{
+			Name:               sp.name,
+			ExpectedCode:       sp.expectedCode,
+			ObservedCode:       rep.FailureCode,
+			RejectedAsExpected: matched,
+			Detail:             rep.FailureReason,
+		})
+	}
+
+	return NegativeControlsSummary{
+		AllPassed: allOK,
+		Total:     len(results),
+		Controls:  results,
+	}, nil
+}
