@@ -11,11 +11,25 @@ from rare_signal.corpus.curated_data.language_culinary_games import (
 from rare_signal.corpus.curated_data.literature_mythology import (
     load_literature_mythology_entities,
 )
+from rare_signal.corpus.curated_data.multilingual_exonyms import (
+    MULTILINGUAL_EXONYMS,
+    MultilingualExonym,
+    index_exonyms_by_canonical,
+)
 from rare_signal.corpus.curated_data.music_arts import (
     load_music_arts_architecture_entities,
 )
+from rare_signal.corpus.curated_data.wordplay_lexicon import (
+    load_wordplay_lexicon_entities,
+)
+from rare_signal.corpus.curated_data.world_registries import (
+    load_world_registries_entities,
+)
 
 __all__ = [
+    "MULTILINGUAL_EXONYMS",
+    "MultilingualExonym",
+    "index_exonyms_by_canonical",
     "load_astronomy_entities",
     "load_biology_entities",
     "load_chemistry_entities",
@@ -24,4 +38,6 @@ __all__ = [
     "load_language_culinary_games_math_entities",
     "load_literature_mythology_entities",
     "load_music_arts_architecture_entities",
+    "load_wordplay_lexicon_entities",
+    "load_world_registries_entities",
 ]
