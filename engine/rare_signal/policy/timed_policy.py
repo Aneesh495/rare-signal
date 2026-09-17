@@ -121,8 +121,18 @@ class RareSignalPolicyEngine:
         cats = [c.entity.categories[0] if c.entity.categories else "General" for c in ret.candidates]
         preds = self._predict_components(request.model_name, request.seed, feat_mat, cats)
 
+        # Detect homonym display strings among returned candidates to disambiguate identically named entities
+        surface_counts: dict[str, int] = {}
+        for c in ret.candidates:
+            k = c.entity.normalized_name
+            surface_counts[k] = surface_counts.get(k, 0) + 1
+
         estimates: list[CandidateProbabilityEstimate] = []
+        seen_cids: set[str] = set()
         for idx, cand in enumerate(ret.candidates):
+            if cand.entity.canonical_id in seen_cids:
+                continue
+            seen_cids.add(cand.entity.canonical_id)
             p_acc = round(float(preds.p_accepted[idx]), 4)
             p_tier = tuple(round(float(x), 4) for x in preds.p_tier_given_accepted[idx])
             # Normalize tuple sum cleanly
@@ -145,10 +155,17 @@ class RareSignalPolicyEngine:
                 rules=self.config.scoring,
             )
 
+            is_homonym = surface_counts.get(cand.entity.normalized_name, 0) > 1
+            exact_str = (
+                f"{cand.entity.display_name} ({cand.entity.entity_type.replace('_', ' ')})"
+                if is_homonym
+                else cand.entity.display_name
+            )
+
             estimates.append(
                 CandidateProbabilityEstimate(
                     canonical_id=cand.entity.canonical_id,
-                    exact_answer_string=cand.entity.display_name,
+                    exact_answer_string=exact_str,
                     matched_surface=cand.matched_surface,
                     aliases=tuple(a.surface for a in cand.entity.aliases),
                     p_accepted=p_acc,

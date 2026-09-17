@@ -1,0 +1,93 @@
+package report
+
+import (
+	"fmt"
+
+	"github.com/Aneesh495/rare-signal/verifier/internal/bundle"
+	"github.com/Aneesh495/rare-signal/verifier/internal/calibration"
+	"github.com/Aneesh495/rare-signal/verifier/internal/canonical"
+	"github.com/Aneesh495/rare-signal/verifier/internal/manifest"
+	"github.com/Aneesh495/rare-signal/verifier/internal/scoring"
+	"github.com/Aneesh495/rare-signal/verifier/internal/splits"
+	"github.com/Aneesh495/rare-signal/verifier/internal/timing"
+)
+
+type VerifyReport struct {
+	Passed             bool     `json:"passed"`
+	FailureCode        string   `json:"failure_code,omitempty"`
+	FailureReason      string   `json:"failure_reason,omitempty"`
+	Profile            string   `json:"profile,omitempty"`
+	CorpusRevision     string   `json:"corpus_revision,omitempty"`
+	RulesetVersion     string   `json:"ruleset_version,omitempty"`
+	VerifiedFiles      int      `json:"verified_files"`
+	PromptsChecked     int      `json:"prompts_checked"`
+	RankedSamplesCheck int      `json:"ranked_samples_checked"`
+	RoundPointsChecked int      `json:"round_points_checked"`
+	ChecksExecuted     []string `json:"checks_executed"`
+}
+
+func VerifyBundleDir(bundleDir string) VerifyReport {
+	checks := make([]string, 0, 7)
+
+	m, code, err := manifest.VerifyDirectory(bundleDir)
+	checks = append(checks, "manifest_sha256")
+	if err != nil {
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+
+	b, code, err := bundle.LoadBundle(bundleDir)
+	checks = append(checks, "bundle_schema_load")
+	if err != nil {
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+
+	if code, err := splits.VerifyCorpusAndSplits(b); err != nil {
+		checks = append(checks, "splits_and_leakage")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "splits_and_leakage")
+
+	if code, err := canonical.VerifyNoAliasDoubleCountAndConfidence(b); err != nil {
+		checks = append(checks, "alias_dedup_and_confidence")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "alias_dedup_and_confidence")
+
+	if code, err := scoring.VerifyScoringAndReplay(b); err != nil {
+		checks = append(checks, "independent_scoring_and_replay")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "independent_scoring_and_replay")
+
+	if code, err := timing.VerifyBlindTimingAndLatencies(b); err != nil {
+		checks = append(checks, "blind_timing_and_latencies")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "blind_timing_and_latencies")
+
+	if code, err := calibration.VerifyRarityEvaluationAndMissCases(b); err != nil {
+		checks = append(checks, "rarity_eval_and_miss_cases")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "rarity_eval_and_miss_cases")
+
+	return VerifyReport{
+		Passed:             true,
+		Profile:            m.Profile,
+		CorpusRevision:     m.CorpusRevision,
+		RulesetVersion:     m.RulesetVersion,
+		VerifiedFiles:      len(m.Files),
+		PromptsChecked:     len(b.PromptLedger),
+		RankedSamplesCheck: len(b.Ranked.Samples),
+		RoundPointsChecked: b.RoundReplay.RoundState.TotalPoints,
+		ChecksExecuted:     checks,
+	}
+}
+
+func FormatSummary(r VerifyReport) string {
+	if r.Passed {
+		return fmt.Sprintf("VERIFY PASSED: files=%d prompts=%d samples=%d round_pts=%d",
+			r.VerifiedFiles, r.PromptsChecked, r.RankedSamplesCheck, r.RoundPointsChecked)
+	}
+	return fmt.Sprintf("VERIFY REJECTED [%s]: %s", r.FailureCode, r.FailureReason)
+}
