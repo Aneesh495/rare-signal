@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from rare_signal.corpus.curated_data import (
+    index_exonyms_by_canonical,
     load_astronomy_entities,
     load_biology_entities,
     load_chemistry_entities,
@@ -11,11 +12,14 @@ from rare_signal.corpus.curated_data import (
     load_language_culinary_games_math_entities,
     load_literature_mythology_entities,
     load_music_arts_architecture_entities,
+    load_wordplay_lexicon_entities,
+    load_world_registries_entities,
 )
 from rare_signal.corpus.schema import canonical_json_bytes, sha256_hex
-from rare_signal.models_types import CanonicalEntity
+from rare_signal.models_types import AliasRecord, CanonicalEntity
 from rare_signal.normalization.aliases import AliasCollisionIndex
 from rare_signal.normalization.canonicalizer import CanonicalNormalizer
+from rare_signal.normalization.unicode_fold import fold_unicode
 
 
 class KnowledgeBase:
@@ -62,7 +66,49 @@ class KnowledgeBase:
         all_entities.extend(load_literature_mythology_entities())
         all_entities.extend(load_music_arts_architecture_entities())
         all_entities.extend(load_language_culinary_games_math_entities())
-        return cls(all_entities)
+        all_entities.extend(load_wordplay_lexicon_entities())
+        all_entities.extend(load_world_registries_entities())
+
+        exonym_map = index_exonyms_by_canonical()
+        enriched: list[CanonicalEntity] = []
+        for ent in all_entities:
+            extra = exonym_map.get(ent.canonical_id, [])
+            if extra:
+                existing_norm = {a.normalized for a in ent.aliases}
+                new_aliases = list(ent.aliases)
+                for ex in extra:
+                    nf = fold_unicode(ex.surface)
+                    if nf and nf not in existing_norm:
+                        existing_norm.add(nf)
+                        new_aliases.append(
+                            AliasRecord(
+                                surface=ex.surface,
+                                normalized=nf,
+                                language=ex.language,
+                                script=ex.script,
+                            )
+                        )
+                ent = CanonicalEntity(
+                    canonical_id=ent.canonical_id,
+                    display_name=ent.display_name,
+                    normalized_name=ent.normalized_name,
+                    entity_type=ent.entity_type,
+                    categories=ent.categories,
+                    aliases=tuple(new_aliases),
+                    attributes=ent.attributes,
+                    corpus_frequency_pmw=ent.corpus_frequency_pmw,
+                    contextual_familiarity=ent.contextual_familiarity,
+                    editorial_memorability=ent.editorial_memorability,
+                    type_rarity=ent.type_rarity,
+                    source_ref=ent.source_ref,
+                    source_license=ent.source_license,
+                    revision_id=ent.revision_id,
+                    first_attested_year=ent.first_attested_year,
+                    last_attested_year=ent.last_attested_year,
+                    language=ent.language,
+                )
+            enriched.append(ent)
+        return cls(enriched)
 
     def digest(self) -> str:
         payload = [e.to_dict() for e in sorted(self.entities, key=lambda x: x.canonical_id)]

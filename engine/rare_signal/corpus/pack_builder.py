@@ -494,6 +494,55 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
             ],
         )
 
+    # 13. Extended Wordplay, Nobel Laureates, Seas, and Dance Forms
+    for origin in ("latin", "greek", "arabic", "japanese", "german", "welsh"):
+        add_family(
+            f"word_origin_{origin}",
+            "Language & Linguistics",
+            [
+                (f"type:lexical_word origin={origin}", "en", False, False),
+                (f"type:lexical_word origin={origin} length_min=5", "en", False, False),
+                (f"type:lexical_word origin={origin} not_contains=z", "en", False, False),
+            ],
+        )
+    add_family(
+        "word_palindrome_set",
+        "Language & Linguistics",
+        [
+            ("Name a word that is a palindrome", "en", False, False),
+            ("Give an English palindrome word", "en", False, False),
+            ("type:lexical_word is_palindrome=true length_min=5", "en", False, False),
+        ],
+    )
+    for field in ("physics", "medicine", "literature"):
+        add_family(
+            f"nobel_field_{field}",
+            "Science & Chemistry" if field == "physics" else ("Biology & Nature" if field == "medicine" else "Literature & Mythology"),
+            [
+                (f"type:nobel_laureate field={field}", "en", False, False),
+                (f"type:nobel_laureate field={field} not_contains=z", "en", False, False),
+            ],
+        )
+    add_family(
+        "geo_seas_oceans",
+        "Geography",
+        [
+            ("type:sea_or_ocean ocean=true", "en", False, False),
+            ("type:sea_or_ocean ocean=false", "en", False, False),
+            ("Name a sea or ocean starting with A", "en", False, False),
+            ("Name a sea or ocean ending in a", "en", False, False),
+        ],
+    )
+    add_family(
+        "music_dance_forms",
+        "Music & Arts",
+        [
+            ("type:dance_form continent=europe", "en", False, False),
+            ("type:musical_work kind=opera", "en", False, False),
+            ("type:musical_work kind=symphony", "en", False, False),
+        ],
+    )
+
     # Explicit zero-valid-answer ("unknown / impossible") challenge families across categories
     zero_prompts = [
         ("zero_geo_landlocked_oceania", "Geography", "Name a landlocked country in Oceania"),
