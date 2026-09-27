@@ -1,6 +1,9 @@
 """Unit tests for typed Query DSL lexer, weighted multilingual parser, and compiler."""
 
 from rare_signal.dsl import DSLCompiler
+from rare_signal.dsl.ambiguity import assess_prompt_ambiguity
+from rare_signal.dsl.serializer import serialize_dsl_spec, verify_dsl_roundtrip
+from rare_signal.normalization.phonetic import phonetic_key, soundex_word
 
 
 def test_compile_natural_english_prompt() -> None:
@@ -44,3 +47,13 @@ def test_compile_timeframe_and_ambiguity_notes() -> None:
     assert amb.spec.timeframe_end == 1900
     assert len(amb.program.alternatives) >= 1
     assert any("Multiple candidate entity types" in n for n in amb.spec.ambiguity_notes)
+    amb_report = assess_prompt_ambiguity(amb.program)
+    assert amb_report.is_ambiguous is True
+    assert amb_report.entropy_bits > 0.0
+
+    rt_ok = compiler.compile("Name a landlocked country in Africa ending in ia")
+    assert serialize_dsl_spec(rt_ok.spec).startswith("type:country")
+    assert verify_dsl_roundtrip(rt_ok.spec, compiler) is True
+
+    assert soundex_word("Reykjavik") == soundex_word("Reykyavik")
+    assert phonetic_key("Phoenix") == phonetic_key("Fenix")

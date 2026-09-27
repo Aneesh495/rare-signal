@@ -14,6 +14,7 @@ from rare_signal.retrieval.bm25 import BM25Index
 from rare_signal.retrieval.bounded_join import BoundedJoinRetriever
 from rare_signal.retrieval.fusion import RetrievedCandidate, fuse_retrieval_stages
 from rare_signal.retrieval.ngram_index import CharNgramIndex
+from rare_signal.retrieval.phonetic_index import PhoneticIndex
 from rare_signal.retrieval.svd_semantic import SVDSemanticIndex
 
 
@@ -45,6 +46,7 @@ class RetrievalScheduler:
         self.bounded_join = BoundedJoinRetriever(kb, self.evaluator)
         self.bm25 = BM25Index(kb.entities)
         self.ngram = CharNgramIndex(kb.entities)
+        self.phonetic = PhoneticIndex(kb.entities)
         self.svd = SVDSemanticIndex(kb.entities)
         self.cache = cache or AnytimeCache()
 
@@ -141,5 +143,12 @@ class RetrievalScheduler:
         )
 
     def autocomplete(self, prefix: str, *, top_k: int = 8) -> list[tuple[str, str, float]]:
-        """Fast character n-gram autocomplete for live game input."""
-        return self.ngram.query(prefix, top_k=top_k)
+        """Fast character n-gram + phonetic fallback autocomplete for live game input."""
+        ngram_hits = self.ngram.query(prefix, top_k=top_k)
+        seen = {cid for cid, _, _ in ngram_hits}
+        if len(ngram_hits) < top_k:
+            for cid, surf, sc in self.phonetic.query(prefix, top_k=top_k):
+                if cid not in seen:
+                    seen.add(cid)
+                    ngram_hits.append((cid, surf, round(sc * 0.85, 4)))
+        return ngram_hits[:top_k]
