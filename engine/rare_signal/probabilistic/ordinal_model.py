@@ -8,6 +8,7 @@ import numpy as np
 from scipy.optimize import minimize
 
 from rare_signal.probabilistic.baselines import ComponentPredictions
+from rare_signal.probabilistic.laplace_posterior import LaplacePosterior
 
 
 def _sigmoid(x: np.ndarray) -> np.ndarray:
@@ -48,6 +49,8 @@ class OrdinalHierarchicalRanker:
 
         self.feat_mean: np.ndarray = np.zeros(0)
         self.feat_std: np.ndarray = np.ones(0)
+        self.laplace_acc: LaplacePosterior | None = None
+        self.laplace_top: LaplacePosterior | None = None
         self.trace: list[OptimizerTraceEntry] = []
         self.is_fitted: bool = False
 
@@ -261,6 +264,12 @@ class OrdinalHierarchicalRanker:
         self.w_top, self.b_top, self.u_top = self._fit_binary_hierarchical(
             "top_editorial", xs_acc, cat_acc, top_acc, sw_acc, rng
         )
+        self.laplace_acc = LaplacePosterior.fit_from_logistic(
+            xs, self.w_acc, self.b_acc, l2_reg=self.l2_reg
+        )
+        self.laplace_top = LaplacePosterior.fit_from_logistic(
+            xs_acc, self.w_top, self.b_top, l2_reg=self.l2_reg
+        )
         self.is_fitted = True
         return list(self.trace)
 
@@ -295,10 +304,13 @@ class OrdinalHierarchicalRanker:
         p_tier = p_tier / np.sum(p_tier, axis=1, keepdims=True)
         p_top = _sigmoid(xs @ self.w_top + self.b_top + u_t)
 
-        # Aleatoric + model uncertainty proxy scaled by feature distance from training centroid
-        dist_scale = np.clip(np.linalg.norm(xs, axis=1) / 8.0, 0.04, 0.25)
-        p_acc_std = np.sqrt(np.clip(p_acc * (1.0 - p_acc), 0.005, 0.25)) * dist_scale
-        p_top_std = np.sqrt(np.clip(p_top * (1.0 - p_top), 0.005, 0.25)) * dist_scale
+        if self.laplace_acc is not None and self.laplace_top is not None:
+            p_acc_std = self.laplace_acc.predictive_prob_std(xs)
+            p_top_std = self.laplace_top.predictive_prob_std(xs)
+        else:
+            dist_scale = np.clip(np.linalg.norm(xs, axis=1) / 8.0, 0.04, 0.25)
+            p_acc_std = np.sqrt(np.clip(p_acc * (1.0 - p_acc), 0.005, 0.25)) * dist_scale
+            p_top_std = np.sqrt(np.clip(p_top * (1.0 - p_top), 0.005, 0.25)) * dist_scale
 
         return ComponentPredictions(
             p_accepted=np.clip(p_acc, 0.005, 0.995),
