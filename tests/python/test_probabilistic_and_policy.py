@@ -2,6 +2,7 @@
 
 from rare_signal.config import EngineConfig
 from rare_signal.corpus import KnowledgeBase, build_annotated_prompt_pack
+from rare_signal.eval.family_transfer import evaluate_family_transfer
 from rare_signal.models_types import ObjectiveMode, PolicyRequest
 from rare_signal.policy import RareSignalPolicyEngine
 from rare_signal.probabilistic import (
@@ -10,6 +11,7 @@ from rare_signal.probabilistic import (
     compute_ordinal_rps,
     fit_model_suite_for_seed,
 )
+from rare_signal.probabilistic.reliability_diagram import compute_brier_decomposition
 
 
 def test_multi_seed_training_calibration_and_agreement() -> None:
@@ -38,6 +40,15 @@ def test_multi_seed_training_calibration_and_agreement() -> None:
     acc_mask = val_ds.y_accepted > 0.5
     rps = compute_ordinal_rps(preds.p_tier_given_accepted[acc_mask], val_ds.y_tier[acc_mask])
     assert 0.0 <= rps < 0.35
+
+    brier_decomp = compute_brier_decomposition(preds.p_accepted, val_ds.y_accepted)
+    assert len(brier_decomp.bins) == 10
+    assert abs((brier_decomp.reliability - brier_decomp.resolution + brier_decomp.uncertainty) - brier_decomp.brier_score) < 0.015
+
+    cfg = EngineConfig.from_repo(profile="fast")
+    engine = RareSignalPolicyEngine(kb, cfg, suites_by_seed={101: suite})
+    transfer = evaluate_family_transfer(engine, prompts, cfg.scoring, seed=101)
+    assert transfer.bootstrap_vs_popularity.n_prompts > 10
 
 
 def test_policy_objective_separation_and_unknown_abstention() -> None:
