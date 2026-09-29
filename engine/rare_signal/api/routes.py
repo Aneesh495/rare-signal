@@ -7,6 +7,7 @@ import json
 from typing import Any
 import uuid
 
+from rare_signal.api.dto import parse_adjudication_dto, parse_policy_request_dto
 from rare_signal.config import EngineConfig
 from rare_signal.corpus.knowledge_base import KnowledgeBase
 from rare_signal.corpus.lexical_priors import summarize_category_priors
@@ -15,6 +16,7 @@ from rare_signal.dsl.compiler import DSLCompiler
 from rare_signal.eligibility.evaluator import EligibilityEvaluator
 from rare_signal.eval.evaluate_rarity import RarityEvaluationReport, run_rarity_evaluation
 from rare_signal.eval.splits import partition_by_split
+from rare_signal.game.checkpoint_store import GameCheckpointStore
 from rare_signal.game.session import ResearchGameManager
 from rare_signal.models_types import (
     AdjudicationAction,
@@ -54,6 +56,7 @@ class AppRuntime:
         self.suites = suites
         self.policy_engine = RareSignalPolicyEngine(kb, config, suites_by_seed=self.suites)
         self.game_manager = ResearchGameManager(kb, self.prompts, config)
+        self.checkpoint_store = GameCheckpointStore(config.db_path)
         self._cached_eval_summary: RarityEvaluationReport | None = None
 
     def get_eval_summary(self) -> dict[str, object]:
@@ -111,25 +114,7 @@ def dispatch_api_request(
 
         if method == "POST" and path == "/api/recommend":
             payload = body or {}
-            prompt_text = str(payload.get("prompt_text", "")).strip()
-            if not prompt_text:
-                return 400, {"error": "prompt_text is required"}
-            obj_raw = str(payload.get("objective", "expected_points"))
-            try:
-                objective = ObjectiveMode(obj_raw)
-            except ValueError:
-                return 400, {"error": f"Invalid objective '{obj_raw}'"}
-            req = PolicyRequest(
-                prompt_text=prompt_text,
-                objective=objective,
-                risk_aversion=float(payload.get("risk_aversion", 0.0)),
-                min_p_accepted=float(payload.get("min_p_accepted", 0.35)),
-                time_budget_ms=float(payload.get("time_budget_ms", 180.0)),
-                cohort_name=str(payload.get("cohort_name", "general_trivia_2026")),
-                use_cache=bool(payload.get("use_cache", True)),
-                model_name=str(payload.get("model_name", "calibrated_joint")),
-                seed=int(payload.get("seed", runtime.config.training_seeds[0])),
-            )
+            req = parse_policy_request_dto(payload, runtime.config.training_seeds[0])
             resp = runtime.policy_engine.recommend(req)
             return 200, resp.to_dict()
 
@@ -198,22 +183,9 @@ def dispatch_api_request(
 
         if method == "POST" and path == "/api/adjudicate":
             payload = body or {}
-            try:
-                role = AdjudicationRole(str(payload.get("actor_role", "curator")))
-                action = AdjudicationAction(str(payload.get("action", "accept")))
-            except ValueError as exc:
-                return 400, {"error": str(exc)}
-            ev = runtime.game_manager.adjudicate_prompt_answer(
-                round_id=payload.get("round_id"),
-                prompt_id=str(payload.get("prompt_id", "")),
-                canonical_id=str(payload.get("canonical_id", "")),
-                actor_role=role,
-                actor_id=str(payload.get("actor_id", "local-user")),
-                action=action,
-                rationale=str(payload.get("rationale", "")),
-                new_tier=int(payload["new_tier"]) if payload.get("new_tier") is not None else None,
-                target_revert_event_id=payload.get("target_revert_event_id"),
-            )
+            dto = parse_adjudication_dto(payload)
+            ev = runtime.game_manager.adjudicate_prompt_answer(**dto)
+            runtime.checkpoint_store.save_adjudication_event(ev)
             return 200, {
                 "event": ev.to_dict(),
                 "total_events": len(runtime.game_manager.ledger.events),
