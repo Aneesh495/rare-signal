@@ -3,9 +3,11 @@ package report
 import (
 	"fmt"
 
+	"github.com/Aneesh495/rare-signal/verifier/internal/adjudication"
 	"github.com/Aneesh495/rare-signal/verifier/internal/bundle"
 	"github.com/Aneesh495/rare-signal/verifier/internal/calibration"
 	"github.com/Aneesh495/rare-signal/verifier/internal/canonical"
+	"github.com/Aneesh495/rare-signal/verifier/internal/dslverify"
 	"github.com/Aneesh495/rare-signal/verifier/internal/manifest"
 	"github.com/Aneesh495/rare-signal/verifier/internal/scoring"
 	"github.com/Aneesh495/rare-signal/verifier/internal/splits"
@@ -70,6 +72,18 @@ func VerifyBundleDir(bundleDir string) VerifyReport {
 		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
 	}
 	checks = append(checks, "rarity_eval_and_miss_cases")
+
+	if code, err := adjudication.VerifyAdjudicationLedger(bundleDir); err != nil {
+		checks = append(checks, "adjudication_role_and_revert")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "adjudication_role_and_revert")
+
+	if code, err := dslverify.VerifyLexicalEligibility(b); err != nil {
+		checks = append(checks, "dsl_lexical_eligibility")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "dsl_lexical_eligibility")
 
 	return VerifyReport{
 		Passed:             true,

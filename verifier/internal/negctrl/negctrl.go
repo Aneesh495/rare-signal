@@ -224,6 +224,43 @@ func RunNegativeControls(validBundleDir string) (NegativeControlsSummary, error)
 				return os.Remove(filepath.Join(dir, "retrieval_bench.json"))
 			},
 		},
+		{
+			name:         "nc8_adjudication_role_escalation",
+			expectedCode: "ADJUDICATION_ROLE_VIOLATION",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "round_replay.json"), func(v any) any {
+					root := v.(map[string]any)
+					evs := root["adjudication_events"].([]any)
+					if len(evs) > 0 {
+						e0 := evs[0].(map[string]any)
+						e0["actor_role"] = "auditor"
+						e0["action"] = "override_tier"
+					}
+					return root
+				})
+			},
+		},
+		{
+			name:         "nc9_timeout_zero_score_tamper",
+			expectedCode: "TIMEOUT_SCORE_VIOLATION",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "round_replay.json"), func(v any) any {
+					root := v.(map[string]any)
+					rs := root["round_state"].(map[string]any)
+					prompts := rs["prompts"].([]any)
+					last := prompts[len(prompts)-1].(map[string]any)
+					ev := last["evaluation"].(map[string]any)
+					ev["timed_out"] = false
+					ev["points"] = 50
+					ev["depth_metres"] = 500
+					rs["total_points"] = int(rs["total_points"].(float64)) + 50
+					rs["total_depth_metres"] = int(rs["total_depth_metres"].(float64)) + 500
+					return root
+				})
+			},
+		},
 	}
 
 	results := make([]NegativeControlOutcome, 0, len(specs))
