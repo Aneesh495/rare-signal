@@ -19,6 +19,7 @@ from rare_signal.models_types import (
 from rare_signal.policy.objectives import evaluate_policy_utility
 from rare_signal.policy.risk_constraints import apply_risk_and_unknown_gate
 from rare_signal.probabilistic.baselines import BaselineRanker, ComponentPredictions
+from rare_signal.probabilistic.cohort_shift import adjust_tier_distribution_for_cohort
 from rare_signal.probabilistic.features import extract_candidate_features
 from rare_signal.probabilistic.training import TrainedModelSuite
 from rare_signal.probabilistic.uncertainty import compute_credible_interval
@@ -135,10 +136,13 @@ class RareSignalPolicyEngine:
             seen_cids.add(cand.entity.canonical_id)
             p_acc = round(float(preds.p_accepted[idx]), 4)
             p_tier = tuple(round(float(x), 4) for x in preds.p_tier_given_accepted[idx])
-            # Normalize tuple sum cleanly
+            # Normalize tuple sum cleanly and apply stated cohort shift
             s_t = sum(p_tier)
             if s_t > 0:
                 p_tier = tuple(round(x / s_t, 4) for x in p_tier)
+            p_tier = adjust_tier_distribution_for_cohort(
+                p_tier, cand.entity.contextual_familiarity, request.cohort_name
+            )
             p_top = round(float(preds.p_top_given_accepted[idx]), 4)
 
             p_acc_ci = compute_credible_interval(p_acc, float(preds.p_accepted_std[idx]))
