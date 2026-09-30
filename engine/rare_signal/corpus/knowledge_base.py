@@ -4,14 +4,19 @@ from __future__ import annotations
 
 from rare_signal.corpus.curated_data import (
     index_exonyms_by_canonical,
+    load_arts_humanities_extended_entities,
     load_astronomy_entities,
     load_biology_entities,
+    load_biology_extended_entities,
     load_chemistry_entities,
+    load_computing_math_extended_entities,
     load_geography_entities,
+    load_geography_extended_entities,
     load_history_entities,
     load_language_culinary_games_math_entities,
     load_literature_mythology_entities,
     load_music_arts_architecture_entities,
+    load_science_extended_entities,
     load_wordplay_lexicon_entities,
     load_world_registries_entities,
 )
@@ -68,6 +73,11 @@ class KnowledgeBase:
         all_entities.extend(load_language_culinary_games_math_entities())
         all_entities.extend(load_wordplay_lexicon_entities())
         all_entities.extend(load_world_registries_entities())
+        all_entities.extend(load_geography_extended_entities())
+        all_entities.extend(load_science_extended_entities())
+        all_entities.extend(load_biology_extended_entities())
+        all_entities.extend(load_arts_humanities_extended_entities())
+        all_entities.extend(load_computing_math_extended_entities())
 
         exonym_map = index_exonyms_by_canonical()
         enriched: list[CanonicalEntity] = []

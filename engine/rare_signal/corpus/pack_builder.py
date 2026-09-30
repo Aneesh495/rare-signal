@@ -542,6 +542,42 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
             ("type:musical_work kind=symphony", "en", False, False),
         ],
     )
+    add_family(
+        "geo_lakes_deserts",
+        "Geography",
+        [
+            ("type:lake freshwater=true", "en", False, False),
+            ("type:desert arid=true", "en", False, False),
+            ("type:sea_or_ocean strait=true", "en", False, False),
+        ],
+    )
+    add_family(
+        "science_particles_units",
+        "Science & Chemistry",
+        [
+            ("type:physics_concept kind=lepton", "en", False, False),
+            ("type:physics_concept kind=boson", "en", False, False),
+            ("type:si_unit length_min=4", "en", False, False),
+        ],
+    )
+    add_family(
+        "comp_algorithms",
+        "Computing & Mathematics",
+        [
+            ("type:algorithm domain=graph", "en", False, False),
+            ("type:algorithm domain=string", "en", False, False),
+            ("type:mathematical_concept kind=topology", "en", False, False),
+        ],
+    )
+    for pan in ("mesopotamian", "celtic", "japanese", "mesoamerican"):
+        add_family(
+            f"lit_myth_ext_{pan}",
+            "Literature & Mythology",
+            [
+                (f"type:mythological_figure pantheon={pan}", "en", False, False),
+                (f"type:mythological_figure pantheon={pan} not_contains=z", "en", False, False),
+            ],
+        )
 
     # Explicit zero-valid-answer ("unknown / impossible") challenge families across categories
     zero_prompts = [
