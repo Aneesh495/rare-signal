@@ -47,6 +47,7 @@ export function renderNavHeader(activeTab: ActiveTab, overview: OverviewResponse
       <div class="rs-status-strip">
         ${corpusBadge}
         ${extBadge}
+        <button id="btn-open-help" type="button" class="rs-btn" title="Keyboard shortcuts and rules (?)" aria-label="Help">?</button>
       </div>
     </header>
   `;
