@@ -1,6 +1,8 @@
 /** Model & Empirical Study Inspector comparing baselines, 3-seed stability, topic holdouts, and miss cases. */
 
 import { renderModelScoreComparisonSvg } from "../charts/calibrationSvg";
+import { renderCategoryHeatmapSvg } from "../charts/categoryHeatmapSvg";
+import { renderSeedStabilitySvg } from "../charts/seedStabilitySvg";
 import type { AppState } from "../state/store";
 import { escapeHtml, fmtNum, pct } from "../utils/format";
 
@@ -129,6 +131,7 @@ export function renderStudyInspectorView(state: AppState): string {
           <div class="rs-panel-header">
             <h2 class="rs-panel-title">3-Seed Stability (${escapeHtml(ev.seeds.join(", "))})</h2>
           </div>
+          ${renderSeedStabilitySvg(ev.multi_seed_aggregates)}
           <div class="rs-table-wrap">
             <table class="rs-table">
               <thead>
@@ -191,6 +194,13 @@ export function renderStudyInspectorView(state: AppState): string {
             <tbody>${missRows}</tbody>
           </table>
         </div>
+      </div>
+
+      <div class="rs-panel">
+        <div class="rs-panel-header">
+          <h3 class="rs-panel-title">Per-Category Realized Score Breakdown (12 Domains)</h3>
+        </div>
+        ${renderCategoryHeatmapSvg(ev.model_summaries["calibrated_joint"], ev.model_summaries["popularity"])}
       </div>
 
       <div class="rs-panel">

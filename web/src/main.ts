@@ -1,7 +1,9 @@
 /** Main Rare Signal TypeScript web application entrypoint and event orchestrator. */
 
 import { RareSignalApiClient } from "./api/client";
+import { renderKeyboardHelpModal } from "./components/keyboardHelpModal";
 import { renderNavHeader } from "./components/navHeader";
+import { downloadJsonArtifact } from "./components/roundExportPanel";
 import { StateStore } from "./state/store";
 import type {
   ActiveTab,
@@ -11,6 +13,7 @@ import type {
 } from "./types/domain";
 import { onClick, onClickAll, qs } from "./utils/dom";
 import { escapeHtml } from "./utils/format";
+import { registerGlobalKeyboardShortcuts } from "./utils/keyboard";
 import { renderAdjudicationView } from "./views/adjudicationView";
 import { renderChallengeView } from "./views/challengeView";
 import { renderDatasetEditorView } from "./views/datasetEditorView";
@@ -161,6 +164,16 @@ async function submitChallengeAnswer(forcedElapsed?: number): Promise<void> {
 }
 
 function bindEvents(root: HTMLElement): void {
+  onClick(root, "#btn-open-help", () => store.set({ helpOpen: true }));
+  onClick(root, "#btn-close-help", () => store.set({ helpOpen: false }));
+  onClick(root, "#btn-export-round-json", () => {
+    const rnd = store.get().activeRound;
+    if (rnd) {
+      downloadJsonArtifact(`rare-signal-${rnd.round_id}.json`, rnd);
+      showToast("info", `Exported ${rnd.round_id}.json`);
+    }
+  });
+
   onClickAll(root, "[data-tab]", (el) => {
     const tab = el.getAttribute("data-tab") as ActiveTab | null;
     if (!tab) return;
@@ -509,10 +522,33 @@ function renderApp(): void {
   root.innerHTML = `
     ${renderNavHeader(st.activeTab, st.overview)}
     <main class="rs-main">${mainHtml}</main>
+    ${renderKeyboardHelpModal(st.helpOpen)}
     ${toastHtml}
   `;
   bindEvents(root);
 }
+
+registerGlobalKeyboardShortcuts({
+  onSelectTab: (tab) => {
+    store.set({ activeTab: tab });
+    if (tab === "dataset" && store.get().datasetRows.length === 0) {
+      void refreshDatasetPrompts();
+    } else if (tab === "adjudication") {
+      void refreshAdjudicationAndObs();
+    }
+  },
+  onFocusPrompt: () => {
+    const inp =
+      document.querySelector<HTMLInputElement>("#challenge-answer-input") ??
+      document.querySelector<HTMLInputElement>("#lab-prompt-input") ??
+      document.querySelector<HTMLInputElement>("#ds-search-input");
+    inp?.focus();
+  },
+  onToggleHelp: () => store.set({ helpOpen: !store.get().helpOpen }),
+  onCloseHelp: () => {
+    if (store.get().helpOpen) store.set({ helpOpen: false });
+  },
+});
 
 store.subscribe(() => renderApp());
 window.addEventListener("hashchange", () => {
