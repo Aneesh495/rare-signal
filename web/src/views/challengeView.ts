@@ -164,7 +164,7 @@ export function renderChallengeView(state: AppState): string {
             ${
               canReveal
                 ? `<button id="btn-reveal-round" type="button" class="rs-btn rs-btn-primary">Reveal Blind Labels</button>`
-                : ""
+                : `<button id="btn-export-round-json" type="button" class="rs-btn">Export JSON</button>`
             }
             <button id="btn-new-round-reset" type="button" class="rs-btn">Play New Round</button>
           </div>

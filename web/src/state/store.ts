@@ -19,6 +19,7 @@ export interface ToastMessage {
 
 export interface AppState {
   activeTab: ActiveTab;
+  helpOpen: boolean;
   overview: OverviewResponseDTO | null;
   toast: ToastMessage | null;
 
@@ -85,6 +86,7 @@ export class StateStore {
   constructor() {
     this.state = {
       activeTab: readInitialTab(),
+      helpOpen: false,
       overview: null,
       toast: null,
 
