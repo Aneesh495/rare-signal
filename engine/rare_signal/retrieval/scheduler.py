@@ -16,6 +16,7 @@ from rare_signal.retrieval.fusion import RetrievedCandidate, fuse_retrieval_stag
 from rare_signal.retrieval.ngram_index import CharNgramIndex
 from rare_signal.retrieval.phonetic_index import PhoneticIndex
 from rare_signal.retrieval.svd_semantic import SVDSemanticIndex
+from rare_signal.retrieval.trie_autocomplete import PrefixTrieIndex
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,7 @@ class RetrievalScheduler:
         self.bm25 = BM25Index(kb.entities)
         self.ngram = CharNgramIndex(kb.entities)
         self.phonetic = PhoneticIndex(kb.entities)
+        self.trie = PrefixTrieIndex(kb.entities)
         self.svd = SVDSemanticIndex(kb.entities)
         self.cache = cache or AnytimeCache()
 
@@ -143,12 +145,20 @@ class RetrievalScheduler:
         )
 
     def autocomplete(self, prefix: str, *, top_k: int = 8) -> list[tuple[str, str, float]]:
-        """Fast character n-gram + phonetic fallback autocomplete for live game input."""
-        ngram_hits = self.ngram.query(prefix, top_k=top_k)
-        seen = {cid for cid, _, _ in ngram_hits}
-        if len(ngram_hits) < top_k:
+        """Fast Trie prefix + character n-gram + phonetic fallback autocomplete."""
+        results: list[tuple[str, str, float]] = []
+        seen: set[str] = set()
+        for cid, surf in self.trie.prefix_search(prefix, limit=top_k):
+            seen.add(cid)
+            results.append((cid, surf, 1.0))
+        if len(results) < top_k:
+            for cid, surf, sim in self.ngram.query(prefix, top_k=top_k):
+                if cid not in seen:
+                    seen.add(cid)
+                    results.append((cid, surf, sim))
+        if len(results) < top_k:
             for cid, surf, sc in self.phonetic.query(prefix, top_k=top_k):
                 if cid not in seen:
                     seen.add(cid)
-                    ngram_hits.append((cid, surf, round(sc * 0.85, 4)))
-        return ngram_hits[:top_k]
+                    results.append((cid, surf, round(sc * 0.85, 4)))
+        return results[:top_k]
