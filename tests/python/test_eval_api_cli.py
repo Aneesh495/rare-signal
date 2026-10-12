@@ -67,6 +67,36 @@ def test_api_routes_end_to_end() -> None:
     assert st == 200
     assert imp["eligible_count"] >= 5
 
+    st, cmp_obj = dispatch_api_request(
+        runtime,
+        "POST",
+        "/api/compare-objectives",
+        {},
+        {"prompt_text": "Name a country ending in ia"},
+    )
+    assert st == 200
+    assert set(cmp_obj["objectives"].keys()) == {"top_tier", "expected_points", "cohort_rarity"}
+
+    st, mat = dispatch_api_request(
+        runtime,
+        "POST",
+        "/api/matrix",
+        {},
+        {"prompt_text": "Name a country ending in ia"},
+    )
+    assert st == 200
+    assert len(mat["matrix"]) > 0
+
+    st, ent = dispatch_api_request(
+        runtime,
+        "GET",
+        "/api/entity",
+        {"canonical_id": ["country:burundi"]},
+        None,
+    )
+    assert st == 200
+    assert ent["entity"]["display_name"] == "Burundi"
+
 
 def test_cli_demo_and_check_prose(tmp_path: Path) -> None:
     assert cli_main(["doctor"]) == 0
