@@ -5,12 +5,15 @@ import (
 
 	"github.com/Aneesh495/rare-signal/verifier/internal/adjudication"
 	"github.com/Aneesh495/rare-signal/verifier/internal/bundle"
+	"github.com/Aneesh495/rare-signal/verifier/internal/calibcheck"
 	"github.com/Aneesh495/rare-signal/verifier/internal/calibration"
 	"github.com/Aneesh495/rare-signal/verifier/internal/canonical"
 	"github.com/Aneesh495/rare-signal/verifier/internal/dslverify"
+	"github.com/Aneesh495/rare-signal/verifier/internal/evindex"
 	"github.com/Aneesh495/rare-signal/verifier/internal/manifest"
 	"github.com/Aneesh495/rare-signal/verifier/internal/scoring"
 	"github.com/Aneesh495/rare-signal/verifier/internal/splits"
+	"github.com/Aneesh495/rare-signal/verifier/internal/timetrial"
 	"github.com/Aneesh495/rare-signal/verifier/internal/timing"
 )
 
@@ -84,6 +87,24 @@ func VerifyBundleDir(bundleDir string) VerifyReport {
 		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
 	}
 	checks = append(checks, "dsl_lexical_eligibility")
+
+	if code, err := calibcheck.VerifyMultiSeedAndCalibrationBounds(bundleDir); err != nil {
+		checks = append(checks, "multi_seed_calibration_bounds")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "multi_seed_calibration_bounds")
+
+	if code, err := evindex.VerifyEvidenceIndex(bundleDir); err != nil {
+		checks = append(checks, "evidence_index_audit")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "evidence_index_audit")
+
+	if code, err := timetrial.VerifyRetrievalBenchmarks(bundleDir); err != nil {
+		checks = append(checks, "retrieval_latency_and_cache_bounds")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "retrieval_latency_and_cache_bounds")
 
 	return VerifyReport{
 		Passed:             true,
