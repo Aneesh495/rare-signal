@@ -1,0 +1,118 @@
+"""Curated world cities, historic ports, and regional capitals with multilingual aliases."""
+
+from __future__ import annotations
+
+from rare_signal.models_types import AliasRecord, CanonicalEntity
+from rare_signal.normalization.unicode_fold import fold_unicode
+
+
+def _ct(
+    cid: str,
+    name: str,
+    country: str,
+    continent: str,
+    *,
+    coastal: bool = False,
+    capital: bool = False,
+    year: int | None = None,
+    pmw: float = 5.0,
+    fam: float = 0.55,
+    mem: float = 0.60,
+    aliases: tuple[str, ...] = (),
+) -> CanonicalEntity:
+    alias_recs = [AliasRecord(surface=name, normalized=fold_unicode(name), language="en")] + [
+        AliasRecord(surface=a, normalized=fold_unicode(a), language="en") for a in aliases
+    ]
+    return CanonicalEntity(
+        canonical_id=f"city:{cid}",
+        display_name=name,
+        normalized_name=fold_unicode(name),
+        entity_type="capital_city" if capital else "city",
+        categories=("Geography",),
+        aliases=tuple(alias_recs),
+        attributes={
+            "country": country.lower(),
+            "continent": continent.lower(),
+            "coastal": coastal,
+            "is_capital": capital,
+        },
+        corpus_frequency_pmw=pmw,
+        contextual_familiarity=fam,
+        editorial_memorability=mem,
+        type_rarity=0.33,
+        source_ref="wikidata-cc0-snapshot-2026:world_cities",
+        source_license="CC0-1.0",
+        revision_id="rs-corpus-2026.12.05-r1",
+        first_attested_year=year,
+    )
+
+
+def load_world_cities_ports_entities() -> list[CanonicalEntity]:
+    """Return curated world cities, historic ports, and additional national capitals."""
+    return [
+        _ct("paris", "Paris", "France", "Europe", capital=True, year=-250, pmw=165.0, fam=0.99, mem=0.08, aliases=("Lutetia",)),
+        _ct("london", "London", "United Kingdom", "Europe", coastal=False, capital=True, year=43, pmw=180.0, fam=0.99, mem=0.08, aliases=("Londinium",)),
+        _ct("rome", "Rome", "Italy", "Europe", capital=True, year=-753, pmw=92.0, fam=0.99, mem=0.10, aliases=("Roma",)),
+        _ct("athens", "Athens", "Greece", "Europe", coastal=True, capital=True, year=-3000, pmw=44.0, fam=0.96, mem=0.18),
+        _ct("lisbon", "Lisbon", "Portugal", "Europe", coastal=True, capital=True, year=-1200, pmw=24.0, fam=0.89, mem=0.31, aliases=("Lisboa",)),
+        _ct("madrid", "Madrid", "Spain", "Europe", capital=True, year=865, pmw=42.0, fam=0.95, mem=0.20),
+        _ct("prague", "Prague", "Czechia", "Europe", capital=True, year=885, pmw=28.0, fam=0.91, mem=0.27),
+        _ct("vienna", "Vienna", "Austria", "Europe", capital=True, year=15, pmw=36.0, fam=0.93, mem=0.23),
+        _ct("warsaw", "Warsaw", "Poland", "Europe", capital=True, year=1300, pmw=25.0, fam=0.89, mem=0.31),
+        _ct("budapest", "Budapest", "Hungary", "Europe", capital=True, year=1873, pmw=22.0, fam=0.87, mem=0.34),
+        _ct("stockholm", "Stockholm", "Sweden", "Europe", coastal=True, capital=True, year=1252, pmw=29.0, fam=0.91, mem=0.27),
+        _ct("helsinki", "Helsinki", "Finland", "Europe", coastal=True, capital=True, year=1550, pmw=18.0, fam=0.84, mem=0.39),
+        _ct("oslo", "Oslo", "Norway", "Europe", coastal=True, capital=True, year=1040, pmw=21.0, fam=0.86, mem=0.36, aliases=("Christiania",)),
+        _ct("ljubljana", "Ljubljana", "Slovenia", "Europe", capital=True, year=1144, pmw=4.1, fam=0.51, mem=0.77),
+        _ct("skopje", "Skopje", "North Macedonia", "Europe", capital=True, year=518, pmw=3.1, fam=0.42, mem=0.81),
+        _ct("chisinau", "Chisinau", "Moldova", "Europe", capital=True, year=1436, pmw=2.4, fam=0.35, mem=0.84),
+        _ct("podgorica", "Podgorica", "Montenegro", "Europe", capital=True, year=1326, pmw=1.8, fam=0.29, mem=0.88),
+        _ct("nicosia", "Nicosia", "Cyprus", "Europe", capital=True, year=1192, pmw=3.8, fam=0.48, mem=0.74),
+        _ct("andorra_la_vella", "Andorra la Vella", "Andorra", "Europe", capital=True, year=805, pmw=1.3, fam=0.25, mem=0.91),
+        _ct("cairo", "Cairo", "Egypt", "Africa", capital=True, year=969, pmw=42.0, fam=0.96, mem=0.18),
+        _ct("nairobi", "Nairobi", "Kenya", "Africa", capital=True, year=1899, pmw=16.0, fam=0.83, mem=0.41),
+        _ct("addis_ababa", "Addis Ababa", "Ethiopia", "Africa", capital=True, year=1886, pmw=9.4, fam=0.71, mem=0.55),
+        _ct("dakar", "Dakar", "Senegal", "Africa", coastal=True, capital=True, year=1857, pmw=6.8, fam=0.61, mem=0.63),
+        _ct("kigali", "Kigali", "Rwanda", "Africa", capital=True, year=1907, pmw=5.1, fam=0.54, mem=0.69),
+        _ct("gaborone", "Gaborone", "Botswana", "Africa", capital=True, year=1964, pmw=2.1, fam=0.34, mem=0.85),
+        _ct("antananarivo", "Antananarivo", "Madagascar", "Africa", capital=True, year=1625, pmw=2.7, fam=0.41, mem=0.84),
+        _ct("windhoek", "Windhoek", "Namibia", "Africa", capital=True, year=1890, pmw=2.3, fam=0.37, mem=0.83),
+        _ct("asmara", "Asmara", "Eritrea", "Africa", capital=True, year=1889, pmw=1.8, fam=0.31, mem=0.87),
+        _ct("moroni", "Moroni", "Comoros", "Africa", coastal=True, capital=True, year=1886, pmw=0.9, fam=0.19, mem=0.91),
+        _ct("maseru", "Maseru", "Lesotho", "Africa", capital=True, year=1869, pmw=1.1, fam=0.22, mem=0.89),
+        _ct("seoul", "Seoul", "South Korea", "Asia", capital=True, year=1394, pmw=46.0, fam=0.96, mem=0.18),
+        _ct("bangkok", "Bangkok", "Thailand", "Asia", coastal=True, capital=True, year=1782, pmw=38.0, fam=0.94, mem=0.22),
+        _ct("hanoi", "Hanoi", "Vietnam", "Asia", capital=True, year=1010, pmw=19.0, fam=0.85, mem=0.38),
+        _ct("kathmandu", "Kathmandu", "Nepal", "Asia", capital=True, year=723, pmw=11.0, fam=0.77, mem=0.49),
+        _ct("tashkent", "Tashkent", "Uzbekistan", "Asia", capital=True, year=-200, pmw=3.2, fam=0.43, mem=0.78),
+        _ct("ashgabat", "Ashgabat", "Turkmenistan", "Asia", capital=True, year=1881, pmw=1.4, fam=0.25, mem=0.89),
+        _ct("dushanbe", "Dushanbe", "Tajikistan", "Asia", capital=True, year=1924, pmw=1.2, fam=0.22, mem=0.90),
+        _ct("astana", "Astana", "Kazakhstan", "Asia", capital=True, year=1830, pmw=3.4, fam=0.46, mem=0.76, aliases=("Nur-Sultan",)),
+        _ct("tbilisi", "Tbilisi", "Georgia", "Asia", capital=True, year=458, pmw=4.9, fam=0.56, mem=0.71),
+        _ct("yerevan", "Yerevan", "Armenia", "Asia", capital=True, year=-782, pmw=4.2, fam=0.52, mem=0.74),
+        _ct("baku", "Baku", "Azerbaijan", "Asia", capital=True, year=500, pmw=5.1, fam=0.57, mem=0.69),
+        _ct("muscat", "Muscat", "Oman", "Asia", coastal=True, capital=True, year=900, pmw=4.4, fam=0.53, mem=0.72),
+        _ct("phnom_penh", "Phnom Penh", "Cambodia", "Asia", capital=True, year=1434, pmw=6.9, fam=0.65, mem=0.58),
+        _ct("vientiane", "Vientiane", "Laos", "Asia", capital=True, year=1560, pmw=2.8, fam=0.41, mem=0.81),
+        _ct("bogota", "Bogota", "Colombia", "South America", capital=True, year=1538, pmw=18.0, fam=0.85, mem=0.37),
+        _ct("santiago", "Santiago", "Chile", "South America", capital=True, year=1541, pmw=22.0, fam=0.87, mem=0.34),
+        _ct("montevideo", "Montevideo", "Uruguay", "South America", coastal=True, capital=True, year=1726, pmw=6.1, fam=0.61, mem=0.64),
+        _ct("asuncion", "Asuncion", "Paraguay", "South America", capital=True, year=1537, pmw=3.2, fam=0.44, mem=0.77),
+        _ct("georgetown", "Georgetown", "Guyana", "South America", coastal=True, capital=True, year=1781, pmw=4.8, fam=0.53, mem=0.68),
+        _ct("quito", "Quito", "Ecuador", "South America", capital=True, year=1534, pmw=8.5, fam=0.69, mem=0.54),
+        _ct("tegucigalpa", "Tegucigalpa", "Honduras", "North America", capital=True, year=1578, pmw=2.9, fam=0.43, mem=0.82),
+        _ct("belmopan", "Belmopan", "Belize", "North America", capital=True, year=1970, pmw=1.1, fam=0.22, mem=0.91),
+        _ct("bridgetown", "Bridgetown", "Barbados", "North America", coastal=True, capital=True, year=1628, pmw=2.6, fam=0.39, mem=0.79),
+        _ct("wellington", "Wellington", "New Zealand", "Oceania", coastal=True, capital=True, year=1840, pmw=21.0, fam=0.86, mem=0.36),
+        _ct("suva", "Suva", "Fiji", "Oceania", coastal=True, capital=True, year=1877, pmw=2.2, fam=0.36, mem=0.83),
+        _ct("funafuti", "Funafuti", "Tuvalu", "Oceania", coastal=True, capital=True, year=1978, pmw=0.5, fam=0.12, mem=0.94),
+        _ct("ngerulmud", "Ngerulmud", "Palau", "Oceania", capital=True, year=2006, pmw=0.4, fam=0.10, mem=0.95),
+        _ct("valparaiso", "Valparaiso", "Chile", "South America", coastal=True, year=1536, pmw=2.8, fam=0.43, mem=0.79),
+        _ct("zanzibar_city", "Zanzibar City", "Tanzania", "Africa", coastal=True, year=1698, pmw=3.9, fam=0.56, mem=0.71),
+        _ct("macau", "Macau", "China", "Asia", coastal=True, year=1557, pmw=11.0, fam=0.79, mem=0.45),
+        _ct("valencia", "Valencia", "Spain", "Europe", coastal=True, year=-138, pmw=15.0, fam=0.84, mem=0.37),
+        _ct("bruges", "Bruges", "Belgium", "Europe", year=1128, pmw=6.2, fam=0.69, mem=0.58, aliases=("Brugge",)),
+        _ct("krakow", "Krakow", "Poland", "Europe", year=965, pmw=9.8, fam=0.76, mem=0.48, aliases=("Cracow",)),
+        _ct("kyoto", "Kyoto", "Japan", "Asia", year=794, pmw=22.0, fam=0.90, mem=0.31, aliases=("Heian-kyo",)),
+        _ct("nagasaki", "Nagasaki", "Japan", "Asia", coastal=True, year=1571, pmw=16.0, fam=0.87, mem=0.36),
+    ]
