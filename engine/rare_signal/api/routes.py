@@ -8,6 +8,12 @@ from typing import Any
 import uuid
 
 from rare_signal.api.dto import parse_adjudication_dto, parse_policy_request_dto
+from rare_signal.api.routes_extended import (
+    handle_compare_objectives,
+    handle_constraint_matrix,
+    handle_entity_lookup,
+    handle_tournament,
+)
 from rare_signal.config import EngineConfig
 from rare_signal.corpus.knowledge_base import KnowledgeBase
 from rare_signal.corpus.lexical_priors import summarize_category_priors
@@ -343,6 +349,26 @@ def dispatch_api_request(
 
         if method == "GET" and path == "/api/eval/summary":
             return 200, runtime.get_eval_summary()
+
+        if method == "POST" and path == "/api/compare-objectives":
+            return handle_compare_objectives(
+                runtime.policy_engine, body or {}, runtime.config.training_seeds[0]
+            )
+
+        if method == "POST" and path == "/api/matrix":
+            return handle_constraint_matrix(runtime.kb, runtime.evaluator, body or {})
+
+        if method == "GET" and path == "/api/entity":
+            cid = (query_params.get("canonical_id") or [""])[0].strip()
+            return handle_entity_lookup(runtime.kb, cid)
+
+        if method == "GET" and path == "/api/tournament":
+            return handle_tournament(
+                runtime.kb,
+                [p for p in runtime.prompts if p.split == "test"],
+                runtime.policy_engine,
+                runtime.config,
+            )
 
         return 404, {"error": f"Unknown route {method} {path}"}
     except KeyError as exc:
