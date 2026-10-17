@@ -10,6 +10,9 @@ from rare_signal.corpus.curated_data.biology_nature import load_biology_entities
 from rare_signal.corpus.curated_data.botany_zoology_species import (
     load_botany_zoology_species_entities,
 )
+from rare_signal.corpus.curated_data.chemistry_compounds_alloys import (
+    load_chemistry_compounds_entities,
+)
 from rare_signal.corpus.curated_data.chemistry_physics import load_chemistry_entities
 from rare_signal.corpus.curated_data.computing_math_extended import (
     load_computing_math_extended_entities,
@@ -18,8 +21,17 @@ from rare_signal.corpus.curated_data.geography import load_geography_entities
 from rare_signal.corpus.curated_data.geography_extended import (
     load_geography_extended_entities,
 )
-from rare_signal.corpus.curated_data.science_extended import load_science_extended_entities
 from rare_signal.corpus.curated_data.history_antiquity import load_history_entities
+from rare_signal.corpus.curated_data.history_treaties_inventions import (
+    load_history_extended_entities,
+)
+from rare_signal.corpus.curated_data.science_extended import load_science_extended_entities
+from rare_signal.corpus.curated_data.sports_culinary_extended import (
+    load_sports_culinary_extended_entities,
+)
+from rare_signal.corpus.curated_data.world_cities_ports import (
+    load_world_cities_ports_entities,
+)
 from rare_signal.corpus.curated_data.language_culinary_games import (
     load_language_culinary_games_math_entities,
 )
@@ -55,19 +67,23 @@ __all__ = [
     "load_biology_entities",
     "load_biology_extended_entities",
     "load_botany_zoology_species_entities",
+    "load_chemistry_compounds_entities",
     "load_chemistry_entities",
     "load_computing_math_extended_entities",
     "load_geography_entities",
     "load_geography_extended_entities",
     "load_history_entities",
+    "load_history_extended_entities",
     "load_language_culinary_games_math_entities",
     "load_linguistics_corpus_entities",
     "load_literature_mythology_entities",
     "load_music_arts_architecture_entities",
     "load_music_theory_entities",
     "load_science_extended_entities",
+    "load_sports_culinary_extended_entities",
     "load_us_states_entities",
     "load_wordplay_lexicon_entities",
     "load_world_authors_entities",
+    "load_world_cities_ports_entities",
     "load_world_registries_entities",
 ]
