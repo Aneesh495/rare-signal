@@ -2,7 +2,9 @@
 
 import { renderModelScoreComparisonSvg } from "../charts/calibrationSvg";
 import { renderCategoryHeatmapSvg } from "../charts/categoryHeatmapSvg";
+import { renderCalibrationSummarySvg } from "../charts/reliabilitySvg";
 import { renderSeedStabilitySvg } from "../charts/seedStabilitySvg";
+import { renderTournamentPanel } from "../components/tournamentPanel";
 import type { AppState } from "../state/store";
 import { escapeHtml, fmtNum, pct } from "../utils/format";
 
@@ -194,6 +196,26 @@ export function renderStudyInspectorView(state: AppState): string {
             <tbody>${missRows}</tbody>
           </table>
         </div>
+      </div>
+
+      <div class="rs-panel">
+        <div class="rs-panel-header">
+          <h3 class="rs-panel-title">Calibration Error &amp; Ordinal RPS Diagnostics</h3>
+        </div>
+        ${renderCalibrationSummarySvg(ev.model_summaries)}
+      </div>
+
+      <div class="rs-panel">
+        <div class="rs-panel-header">
+          <div>
+            <h3 class="rs-panel-title">Head-to-Head Strategy Tournament (Timed 7-Prompt Rounds)</h3>
+            <p class="rs-panel-subtitle">Compare policies under simulated 25s timer and risk bounds.</p>
+          </div>
+          <button id="btn-run-tournament" type="button" class="rs-btn rs-btn-primary" ${state.tournamentLoading ? "disabled" : ""}>
+            ${state.tournamentLoading ? "Running..." : "Run Strategy Tournament"}
+          </button>
+        </div>
+        ${renderTournamentPanel(state.tournamentStandings)}
       </div>
 
       <div class="rs-panel">

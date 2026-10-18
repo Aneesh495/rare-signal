@@ -1,6 +1,10 @@
 /** Reactive state store with URL hash routing and local draft persistence. */
 
 import type { ActiveTab, ObjectiveMode, PolicyResponseDTO } from "../types/domain";
+import type { ConstraintMatrixRowDTO } from "../charts/constraintMatrixSvg";
+import type { EntityRecordDTO } from "../components/entityInspectorModal";
+import type { ObjectiveCompareResponseDTO } from "../components/objectiveComparatorPanel";
+import type { TournamentStandingDTO } from "../components/tournamentPanel";
 import type {
   AdjudicationEventDTO,
   AutocompleteItemDTO,
@@ -43,6 +47,9 @@ export interface AppState {
   labUseCache: boolean;
   labLoading: boolean;
   labResponse: PolicyResponseDTO | null;
+  labCompareData: ObjectiveCompareResponseDTO | null;
+  labMatrixRows: ConstraintMatrixRowDTO[];
+  inspectedEntity: EntityRecordDTO | null;
 
   // Dataset Checker & Editor state
   datasetCategory: string;
@@ -62,6 +69,8 @@ export interface AppState {
   // Model & Study Inspector state
   evalSummary: EvalSummaryResponseDTO | null;
   evalLoading: boolean;
+  tournamentStandings: TournamentStandingDTO[];
+  tournamentLoading: boolean;
 }
 
 const VALID_TABS: ActiveTab[] = ["challenge", "prompt_lab", "dataset", "adjudication", "study"];
@@ -108,6 +117,9 @@ export class StateStore {
       labUseCache: true,
       labLoading: false,
       labResponse: null,
+      labCompareData: null,
+      labMatrixRows: [],
+      inspectedEntity: null,
 
       datasetCategory: "All",
       datasetSplit: "All",
@@ -124,6 +136,8 @@ export class StateStore {
 
       evalSummary: null,
       evalLoading: false,
+      tournamentStandings: [],
+      tournamentLoading: false,
     };
   }
 

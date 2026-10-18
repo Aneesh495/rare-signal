@@ -29,7 +29,9 @@ export function renderCandidateCard(
       <div class="rs-cand-head">
         <div>
           <span class="rs-cand-name">${escapeHtml(cand.exact_answer_string)}</span>
-          <span class="rs-badge mono" style="margin-left:6px;">${escapeHtml(cand.canonical_id)}</span>
+          <button type="button" class="rs-badge mono" style="margin-left:6px;cursor:pointer;" data-inspect-entity="${escapeHtml(cand.canonical_id)}" title="Inspect entity provenance">
+            ${escapeHtml(cand.canonical_id)}
+          </button>
         </div>
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
           ${recBadge}
