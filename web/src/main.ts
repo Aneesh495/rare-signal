@@ -1,6 +1,7 @@
 /** Main Rare Signal TypeScript web application entrypoint and event orchestrator. */
 
 import { RareSignalApiClient } from "./api/client";
+import { renderEntityInspectorModal } from "./components/entityInspectorModal";
 import { renderKeyboardHelpModal } from "./components/keyboardHelpModal";
 import { renderNavHeader } from "./components/navHeader";
 import { downloadJsonArtifact } from "./components/roundExportPanel";
@@ -166,6 +167,17 @@ async function submitChallengeAnswer(forcedElapsed?: number): Promise<void> {
 function bindEvents(root: HTMLElement): void {
   onClick(root, "#btn-open-help", () => store.set({ helpOpen: true }));
   onClick(root, "#btn-close-help", () => store.set({ helpOpen: false }));
+  onClick(root, "#btn-close-entity-modal", () => store.set({ inspectedEntity: null }));
+  onClickAll(root, "[data-inspect-entity]", async (el) => {
+    const cid = el.getAttribute("data-inspect-entity") ?? "";
+    if (!cid) return;
+    try {
+      const res = await api.getEntity(cid);
+      store.set({ inspectedEntity: res.entity });
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Failed to inspect entity");
+    }
+  });
   onClick(root, "#btn-export-round-json", () => {
     const rnd = store.get().activeRound;
     if (rnd) {
@@ -343,6 +355,30 @@ function bindEvents(root: HTMLElement): void {
     showToast("info", "Cancelled active ranking request.");
   });
 
+  onClick(root, "#btn-compare-objectives", async () => {
+    const st = store.get();
+    try {
+      const cmp = await api.compareObjectives({
+        prompt_text: st.labPrompt,
+        model_name: st.labModel,
+        cohort_name: "general_trivia_2026",
+      });
+      store.set({ labCompareData: cmp });
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Comparison failed");
+    }
+  });
+
+  onClick(root, "#btn-run-matrix", async () => {
+    const st = store.get();
+    try {
+      const res = await api.getConstraintMatrix({ prompt_text: st.labPrompt });
+      store.set({ labMatrixRows: res.matrix });
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Matrix check failed");
+    }
+  });
+
   // Dataset Checker & Editor bindings
   const chkPrompt = qs<HTMLInputElement>(root, "#checker-prompt");
   chkPrompt?.addEventListener("input", () => store.set({ checkerPrompt: chkPrompt.value }));
@@ -478,6 +514,17 @@ function bindEvents(root: HTMLElement): void {
       showToast("error", err instanceof Error ? err.message : "Evaluation failed");
     }
   });
+
+  onClick(root, "#btn-run-tournament", async () => {
+    store.set({ tournamentLoading: true });
+    try {
+      const res = await api.runTournament();
+      store.set({ tournamentStandings: res.standings, tournamentLoading: false });
+    } catch (err) {
+      store.set({ tournamentLoading: false });
+      showToast("error", err instanceof Error ? err.message : "Tournament failed");
+    }
+  });
 }
 
 function renderApp(): void {
@@ -523,6 +570,7 @@ function renderApp(): void {
     ${renderNavHeader(st.activeTab, st.overview)}
     <main class="rs-main">${mainHtml}</main>
     ${renderKeyboardHelpModal(st.helpOpen)}
+    ${renderEntityInspectorModal(st.inspectedEntity)}
     ${toastHtml}
   `;
   bindEvents(root);

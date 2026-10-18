@@ -6,6 +6,10 @@ import type {
   ObjectiveMode,
   PolicyResponseDTO,
 } from "../types/domain";
+import type { ConstraintMatrixRowDTO } from "../charts/constraintMatrixSvg";
+import type { EntityRecordDTO } from "../components/entityInspectorModal";
+import type { ObjectiveCompareResponseDTO } from "../components/objectiveComparatorPanel";
+import type { TournamentStandingDTO } from "../components/tournamentPanel";
 import type {
   AdjudicationEventDTO,
   AutocompleteItemDTO,
@@ -203,5 +207,27 @@ export class RareSignalApiClient {
 
   getEvalSummary(): Promise<EvalSummaryResponseDTO> {
     return this.request("GET", "/api/eval/summary", undefined, { timeoutMs: 25000 });
+  }
+
+  compareObjectives(params: {
+    prompt_text: string;
+    model_name: string;
+    cohort_name: string;
+  }): Promise<ObjectiveCompareResponseDTO> {
+    return this.request("POST", "/api/compare-objectives", params);
+  }
+
+  getConstraintMatrix(params: {
+    prompt_text: string;
+  }): Promise<{ prompt_text: string; dsl_valid: boolean; matrix: ConstraintMatrixRowDTO[] }> {
+    return this.request("POST", "/api/matrix", params);
+  }
+
+  getEntity(canonical_id: string): Promise<{ entity: EntityRecordDTO }> {
+    return this.request("GET", `/api/entity?canonical_id=${encodeURIComponent(canonical_id)}`);
+  }
+
+  runTournament(): Promise<{ standings: TournamentStandingDTO[] }> {
+    return this.request("GET", "/api/tournament", undefined, { timeoutMs: 25000 });
   }
 }

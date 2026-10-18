@@ -1,7 +1,9 @@
 /** Prompt Lab & Ranked Suggestion View separating objectives, risk constraints, and evidence. */
 
+import { renderConstraintMatrixPanel } from "../charts/constraintMatrixSvg";
 import { renderDslAstCard } from "../charts/dslAstSvg";
 import { renderCandidateCard } from "../components/candidateCard";
+import { renderObjectiveComparatorPanel } from "../components/objectiveComparatorPanel";
 import type { AppState } from "../state/store";
 import { escapeHtml } from "../utils/format";
 
@@ -117,6 +119,8 @@ export function renderPromptLabView(state: AppState): string {
             <button id="btn-run-recommend" type="submit" class="rs-btn rs-btn-primary" ${state.labLoading ? "disabled" : ""}>
               ${state.labLoading ? "Ranking..." : "Rank Candidates"}
             </button>
+            <button id="btn-compare-objectives" type="button" class="rs-btn">Compare 3 Objectives</button>
+            <button id="btn-run-matrix" type="button" class="rs-btn">Constraint Matrix</button>
             <button id="btn-cancel-recommend" type="button" class="rs-btn" ${state.labLoading ? "" : "disabled"}>
               Cancel Request
             </button>
@@ -130,6 +134,24 @@ export function renderPromptLabView(state: AppState): string {
 
       <div class="rs-panel">
         ${resultsHtml}
+      </div>
+
+      <div class="rs-panel">
+        <div class="rs-panel-header">
+          <div>
+            <h3 class="rs-panel-title">Objective Separation Matrix (Top Editorial vs Expected Points vs Cohort Rarity)</h3>
+          </div>
+        </div>
+        ${renderObjectiveComparatorPanel(state.labCompareData)}
+      </div>
+
+      <div class="rs-panel">
+        <div class="rs-panel-header">
+          <div>
+            <h3 class="rs-panel-title">Deterministic Eligibility Constraint Matrix</h3>
+          </div>
+        </div>
+        ${renderConstraintMatrixPanel(state.labMatrixRows)}
       </div>
     </section>
   `;
