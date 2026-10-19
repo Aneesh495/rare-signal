@@ -19,16 +19,21 @@ from rare_signal.corpus.curated_data import (
     load_history_extended_entities,
     load_language_culinary_games_math_entities,
     load_linguistics_corpus_entities,
+    load_linguistics_morphology_entities,
     load_literature_mythology_entities,
     load_music_arts_architecture_entities,
     load_music_theory_entities,
+    load_physics_math_pioneers_entities,
     load_science_extended_entities,
     load_sports_culinary_extended_entities,
     load_us_states_entities,
     load_wordplay_lexicon_entities,
+    load_world_architecture_extended_entities,
     load_world_authors_entities,
     load_world_cities_ports_entities,
+    load_world_mythology_extended_entities,
     load_world_registries_entities,
+    load_world_rivers_mountains_islands_entities,
 )
 from rare_signal.corpus.schema import canonical_json_bytes, sha256_hex
 from rare_signal.models_types import AliasRecord, CanonicalEntity
@@ -98,6 +103,11 @@ class KnowledgeBase:
         all_entities.extend(load_chemistry_compounds_entities())
         all_entities.extend(load_history_extended_entities())
         all_entities.extend(load_sports_culinary_extended_entities())
+        all_entities.extend(load_world_rivers_mountains_islands_entities())
+        all_entities.extend(load_world_mythology_extended_entities())
+        all_entities.extend(load_world_architecture_extended_entities())
+        all_entities.extend(load_linguistics_morphology_entities())
+        all_entities.extend(load_physics_math_pioneers_entities())
 
         exonym_map = index_exonyms_by_canonical()
         enriched: list[CanonicalEntity] = []
