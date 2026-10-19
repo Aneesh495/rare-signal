@@ -579,6 +579,38 @@ def _build_template_catalog() -> list[PromptTemplateSpec]:
             ],
         )
 
+    # 14. Extended Treaties, Geology, Spices, Straits, Artworks & Theorems
+    for cont in ("europe", "asia", "north_america"):
+        add_family(
+            f"hist_treaty_{cont}",
+            "History & Government",
+            [
+                (f"type:treaty continent={cont.replace('_', ' ')}", "en", False, False),
+                (f"type:treaty continent={cont.replace('_', ' ')} not_contains=z", "en", False, False),
+            ],
+        )
+    for etype_g, cat_g in (
+        ("geological_period", "Science & Chemistry"),
+        ("fossil_taxon", "Biology & Nature"),
+        ("theorem", "Computing & Mathematics"),
+        ("spice", "Food & Culinary"),
+        ("grain", "Food & Culinary"),
+        ("fermented_food", "Food & Culinary"),
+        ("strait", "Geography"),
+        ("mountain_pass", "Geography"),
+        ("painting", "Music & Arts"),
+        ("film", "Music & Arts"),
+    ):
+        add_family(
+            f"ext_{etype_g}_all",
+            cat_g,
+            [
+                (f"type:{etype_g} length_min=4", "en", False, False),
+                (f"type:{etype_g} length_min=5 not_contains=z", "en", False, False),
+                (f"type:{etype_g} length_max=14", "en", False, False),
+            ],
+        )
+
     # Explicit zero-valid-answer ("unknown / impossible") challenge families across categories
     zero_prompts = [
         ("zero_geo_landlocked_oceania", "Geography", "Name a landlocked country in Oceania"),

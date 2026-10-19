@@ -10,6 +10,9 @@ from rare_signal.corpus.curated_data.biology_nature import load_biology_entities
 from rare_signal.corpus.curated_data.botany_zoology_species import (
     load_botany_zoology_species_entities,
 )
+from rare_signal.corpus.curated_data.botanical_culinary_origins import (
+    load_botanical_culinary_origins_entities,
+)
 from rare_signal.corpus.curated_data.chemistry_compounds_alloys import (
     load_chemistry_compounds_entities,
 )
@@ -21,13 +24,22 @@ from rare_signal.corpus.curated_data.geography import load_geography_entities
 from rare_signal.corpus.curated_data.geography_extended import (
     load_geography_extended_entities,
 )
+from rare_signal.corpus.curated_data.geology_paleontology import (
+    load_geology_paleontology_entities,
+)
 from rare_signal.corpus.curated_data.history_antiquity import load_history_entities
 from rare_signal.corpus.curated_data.history_treaties_inventions import (
     load_history_extended_entities,
 )
 from rare_signal.corpus.curated_data.science_extended import load_science_extended_entities
+from rare_signal.corpus.curated_data.scientific_pioneers_theorems import (
+    load_scientific_pioneers_theorems_entities,
+)
 from rare_signal.corpus.curated_data.sports_culinary_extended import (
     load_sports_culinary_extended_entities,
+)
+from rare_signal.corpus.curated_data.treaties_constitutions import (
+    load_treaties_constitutions_entities,
 )
 from rare_signal.corpus.curated_data.world_cities_ports import (
     load_world_cities_ports_entities,
@@ -62,6 +74,9 @@ from rare_signal.corpus.curated_data.world_architecture_heritage import (
     load_world_architecture_extended_entities,
 )
 from rare_signal.corpus.curated_data.world_authors_works import load_world_authors_entities
+from rare_signal.corpus.curated_data.world_cinema_sculpture_paintings import (
+    load_world_cinema_sculpture_paintings_entities,
+)
 from rare_signal.corpus.curated_data.world_mythology_religions_folklore import (
     load_world_mythology_extended_entities,
 )
@@ -70,6 +85,9 @@ from rare_signal.corpus.curated_data.world_registries import (
 )
 from rare_signal.corpus.curated_data.world_rivers_mountains_islands import (
     load_world_rivers_mountains_islands_entities,
+)
+from rare_signal.corpus.curated_data.world_straits_deserts_passes import (
+    load_world_straits_deserts_passes_entities,
 )
 
 __all__ = [
@@ -81,12 +99,14 @@ __all__ = [
     "load_astronomy_entities",
     "load_biology_entities",
     "load_biology_extended_entities",
+    "load_botanical_culinary_origins_entities",
     "load_botany_zoology_species_entities",
     "load_chemistry_compounds_entities",
     "load_chemistry_entities",
     "load_computing_math_extended_entities",
     "load_geography_entities",
     "load_geography_extended_entities",
+    "load_geology_paleontology_entities",
     "load_history_entities",
     "load_history_extended_entities",
     "load_language_culinary_games_math_entities",
@@ -97,13 +117,17 @@ __all__ = [
     "load_music_theory_entities",
     "load_physics_math_pioneers_entities",
     "load_science_extended_entities",
+    "load_scientific_pioneers_theorems_entities",
     "load_sports_culinary_extended_entities",
+    "load_treaties_constitutions_entities",
     "load_us_states_entities",
     "load_wordplay_lexicon_entities",
     "load_world_architecture_extended_entities",
     "load_world_authors_entities",
+    "load_world_cinema_sculpture_paintings_entities",
     "load_world_cities_ports_entities",
     "load_world_mythology_extended_entities",
     "load_world_registries_entities",
     "load_world_rivers_mountains_islands_entities",
+    "load_world_straits_deserts_passes_entities",
 ]
