@@ -10,6 +10,11 @@ from rare_signal.probabilistic.calibration import (
     compute_ordinal_rps,
 )
 from rare_signal.probabilistic.editorial_model import CalibratedJointRanker
+from rare_signal.probabilistic.editorial_taste_features import (
+    EditorialTasteBreakdown,
+    analyze_editorial_taste,
+    rank_by_editorial_taste,
+)
 from rare_signal.probabilistic.empirical_bayes import CategoryPosterior, EmpiricalBayesRanker
 from rare_signal.probabilistic.features import (
     FEATURE_NAMES,
@@ -17,6 +22,12 @@ from rare_signal.probabilistic.features import (
     extract_candidate_features,
 )
 from rare_signal.probabilistic.ordinal_model import OptimizerTraceEntry, OrdinalHierarchicalRanker
+from rare_signal.probabilistic.plackett_luce import (
+    EditorialListSample,
+    PlackettLuceDiagnostics,
+    PlackettLuceRanker,
+    RankedEditorialChoice,
+)
 from rare_signal.probabilistic.selection_bias import SelectionBiasCorrector, SelectionBiasReport
 from rare_signal.probabilistic.training import (
     SplitDataset,
@@ -36,16 +47,22 @@ __all__ = [
     "CalibrationMetrics",
     "CategoryPosterior",
     "ComponentPredictions",
+    "EditorialListSample",
+    "EditorialTasteBreakdown",
     "EmpiricalBayesRanker",
     "FEATURE_NAMES",
     "IsotonicCalibrator",
     "OptimizerTraceEntry",
     "OrdinalHierarchicalRanker",
+    "PlackettLuceDiagnostics",
+    "PlackettLuceRanker",
     "PlattCalibrator",
+    "RankedEditorialChoice",
     "SelectionBiasCorrector",
     "SelectionBiasReport",
     "SplitDataset",
     "TrainedModelSuite",
+    "analyze_editorial_taste",
     "build_prompt_candidate_matrix",
     "build_split_dataset",
     "compute_annotator_agreement",
@@ -55,4 +72,5 @@ __all__ = [
     "empirical_interval_coverage",
     "extract_candidate_features",
     "fit_model_suite_for_seed",
+    "rank_by_editorial_taste",
 ]
