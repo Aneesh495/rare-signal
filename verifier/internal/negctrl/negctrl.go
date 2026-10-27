@@ -261,6 +261,52 @@ func RunNegativeControls(validBundleDir string) (NegativeControlsSummary, error)
 				})
 			},
 		},
+		{
+			name:         "nc10_unqualified_homonym_surface",
+			expectedCode: "UNQUALIFIED_HOMONYM_SURFACE",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "ranked_recommendations.json"), func(v any) any {
+					root := v.(map[string]any)
+					smps := root["samples"].([]any)
+					var firstCID string
+					mutated := 0
+					for _, item := range smps {
+						resp := item.(map[string]any)["response"].(map[string]any)
+						cands := resp["candidates"].([]any)
+						if len(cands) > 0 {
+							c0 := cands[0].(map[string]any)
+							cid := c0["canonical_id"].(string)
+							if firstCID == "" {
+								firstCID = cid
+								c0["exact_answer_string"] = "Mercury"
+								mutated++
+							} else if cid != firstCID {
+								c0["exact_answer_string"] = "Mercury"
+								mutated++
+								break
+							}
+						}
+					}
+					_ = mutated
+					return root
+				})
+			},
+		},
+		{
+			name:         "nc11_unverified_krillion_claim",
+			expectedCode: "UNSUPPORTED_EXTERNAL_CLAIM",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "observations_report.json"), func(v any) any {
+					root := v.(map[string]any)
+					summary := root["summary"].(map[string]any)
+					summary["representative_external_count"] = 2
+					summary["official_krillion_accuracy_status"] = "verified"
+					return root
+				})
+			},
+		},
 	}
 
 	results := make([]NegativeControlOutcome, 0, len(specs))
