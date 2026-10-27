@@ -16,6 +16,12 @@ from rare_signal.eval.evaluate_rarity import (
     SeedAggregateMetric,
     run_rarity_evaluation,
 )
+from rare_signal.eval.family_diagnostics import (
+    CategoryVarianceSummary,
+    PoolBucketStats,
+    analyze_category_family_variance,
+    stratify_by_valid_pool_size,
+)
 from rare_signal.eval.leakage import LeakageAuditReport, audit_split_leakage
 from rare_signal.eval.metrics import ModelEvaluationSummary, score_policy_responses
 from rare_signal.eval.miss_analysis import PopularityMissCase, extract_popularity_miss_cases
@@ -31,15 +37,18 @@ __all__ = [
     "ALL_MODEL_NAMES",
     "BrierDecomposition",
     "CalibrationAblationRunner",
+    "CategoryVarianceSummary",
     "LeakageAuditReport",
     "ModelCalibrationAblation",
     "ModelEvaluationSummary",
     "PartitionedPrompts",
+    "PoolBucketStats",
     "PopularityMissCase",
     "RarityEvaluationReport",
     "RetrievalBenchmarkReport",
     "RiskCoveragePoint",
     "SeedAggregateMetric",
+    "analyze_category_family_variance",
     "audit_split_leakage",
     "bootstrap_brier_interval",
     "build_chronological_split",
@@ -51,5 +60,6 @@ __all__ = [
     "run_rarity_evaluation",
     "run_retrieval_benchmark",
     "score_policy_responses",
+    "stratify_by_valid_pool_size",
     "write_study_report",
 ]

@@ -2,6 +2,11 @@
 
 from rare_signal.probabilistic.agreement import AnnotatorAgreementReport, compute_annotator_agreement
 from rare_signal.probabilistic.baselines import BaselineRanker, ComponentPredictions
+from rare_signal.probabilistic.bootstrap_ensemble import (
+    EnsembleUncertaintySummary,
+    aggregate_seed_predictions,
+    build_conformal_utility_band,
+)
 from rare_signal.probabilistic.calibration import (
     CalibrationMetrics,
     IsotonicCalibrator,
@@ -50,6 +55,7 @@ __all__ = [
     "EditorialListSample",
     "EditorialTasteBreakdown",
     "EmpiricalBayesRanker",
+    "EnsembleUncertaintySummary",
     "FEATURE_NAMES",
     "IsotonicCalibrator",
     "OptimizerTraceEntry",
@@ -62,7 +68,9 @@ __all__ = [
     "SelectionBiasReport",
     "SplitDataset",
     "TrainedModelSuite",
+    "aggregate_seed_predictions",
     "analyze_editorial_taste",
+    "build_conformal_utility_band",
     "build_prompt_candidate_matrix",
     "build_split_dataset",
     "compute_annotator_agreement",
