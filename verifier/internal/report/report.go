@@ -4,13 +4,18 @@ import (
 	"fmt"
 
 	"github.com/Aneesh495/rare-signal/verifier/internal/adjudication"
+	"github.com/Aneesh495/rare-signal/verifier/internal/aliasaudit"
 	"github.com/Aneesh495/rare-signal/verifier/internal/bundle"
 	"github.com/Aneesh495/rare-signal/verifier/internal/calibcheck"
 	"github.com/Aneesh495/rare-signal/verifier/internal/calibration"
 	"github.com/Aneesh495/rare-signal/verifier/internal/canonical"
+	"github.com/Aneesh495/rare-signal/verifier/internal/conformal"
+	"github.com/Aneesh495/rare-signal/verifier/internal/drift"
 	"github.com/Aneesh495/rare-signal/verifier/internal/dslverify"
 	"github.com/Aneesh495/rare-signal/verifier/internal/evindex"
 	"github.com/Aneesh495/rare-signal/verifier/internal/manifest"
+	"github.com/Aneesh495/rare-signal/verifier/internal/obsisolate"
+	"github.com/Aneesh495/rare-signal/verifier/internal/replay"
 	"github.com/Aneesh495/rare-signal/verifier/internal/scoring"
 	"github.com/Aneesh495/rare-signal/verifier/internal/splits"
 	"github.com/Aneesh495/rare-signal/verifier/internal/timetrial"
@@ -105,6 +110,36 @@ func VerifyBundleDir(bundleDir string) VerifyReport {
 		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
 	}
 	checks = append(checks, "retrieval_latency_and_cache_bounds")
+
+	if _, code, err := conformal.VerifySimplexAndRiskMonotonicity(b); err != nil {
+		checks = append(checks, "conformal_simplex_and_cvar_monotonicity")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "conformal_simplex_and_cvar_monotonicity")
+
+	if _, code, err := replay.AuditRoundReplayConsistency(b); err != nil {
+		checks = append(checks, "independent_round_replay_conservation")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "independent_round_replay_conservation")
+
+	if _, code, err := drift.AuditSplitBalanceAndCategoryCoverage(b); err != nil {
+		checks = append(checks, "split_balance_and_category_diversity")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "split_balance_and_category_diversity")
+
+	if _, code, err := aliasaudit.VerifyAliasAndHomonymIntegrity(b); err != nil {
+		checks = append(checks, "alias_homonym_disambiguation_hygiene")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "alias_homonym_disambiguation_hygiene")
+
+	if code, err := obsisolate.VerifyExternalObservationSeparation(b); err != nil {
+		checks = append(checks, "external_observation_separation")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "external_observation_separation")
 
 	return VerifyReport{
 		Passed:             true,
