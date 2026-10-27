@@ -4,13 +4,16 @@ from __future__ import annotations
 
 from dataclasses import asdict
 import json
+import time
 from typing import Any
 import uuid
 
 from rare_signal.api.dto import parse_adjudication_dto, parse_policy_request_dto
+from rare_signal.api.middleware import ApiTelemetryCollector, TokenBucketLimiter
 from rare_signal.api.routes_extended import (
     handle_compare_objectives,
     handle_constraint_matrix,
+    handle_disambiguate_surface,
     handle_entity_lookup,
     handle_tournament,
 )
@@ -63,6 +66,8 @@ class AppRuntime:
         self.policy_engine = RareSignalPolicyEngine(kb, config, suites_by_seed=self.suites)
         self.game_manager = ResearchGameManager(kb, self.prompts, config)
         self.checkpoint_store = GameCheckpointStore(config.db_path)
+        self.telemetry = ApiTelemetryCollector()
+        self.rate_limiter = TokenBucketLimiter()
         self._cached_eval_summary: RarityEvaluationReport | None = None
 
     def get_eval_summary(self) -> dict[str, object]:
@@ -87,7 +92,21 @@ def dispatch_api_request(
     query_params: dict[str, list[str]],
     body: dict[str, Any] | None,
 ) -> tuple[int, dict[str, Any]]:
-    """Pure request router returning (http_status, json_payload)."""
+    """Pure request router returning (http_status, json_payload) with latency recording."""
+    t0 = time.perf_counter()
+    status, resp_payload = _dispatch_inner(runtime, method, path, query_params, body)
+    elapsed_ms = (time.perf_counter() - t0) * 1000.0
+    runtime.telemetry.record(f"{method} {path}", status, elapsed_ms)
+    return status, resp_payload
+
+
+def _dispatch_inner(
+    runtime: AppRuntime,
+    method: str,
+    path: str,
+    query_params: dict[str, list[str]],
+    body: dict[str, Any] | None,
+) -> tuple[int, dict[str, Any]]:
     try:
         if method == "GET" and path == "/api/health":
             return 200, {
@@ -369,6 +388,15 @@ def dispatch_api_request(
                 runtime.policy_engine,
                 runtime.config,
             )
+
+        if method == "GET" and path == "/api/retrieval/disambiguate":
+            surf = (query_params.get("surface") or [""])[0]
+            return handle_disambiguate_surface(runtime.kb, surf)
+
+        if method == "GET" and path == "/api/diagnostics/telemetry":
+            return 200, {
+                "routes": [asdict(s) for s in runtime.telemetry.snapshot()],
+            }
 
         return 404, {"error": f"Unknown route {method} {path}"}
     except KeyError as exc:

@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from dataclasses import asdict
 from typing import Any
 
 from rare_signal.dsl.compiler import DSLCompiler
 from rare_signal.eligibility.explain_matrix import build_eligibility_matrix
 from rare_signal.game.tournament import run_strategy_tournament
 from rare_signal.models_types import ObjectiveMode, PolicyRequest
+from rare_signal.retrieval.alias_graph import AliasResolutionGraph
 
 
 def handle_compare_objectives(
@@ -75,3 +77,19 @@ def handle_tournament(
 ) -> tuple[int, dict[str, Any]]:
     standings = run_strategy_tournament(kb, prompts, policy_engine, config, num_rounds=3, seed=101)
     return 200, {"standings": [s.to_dict() for s in standings]}
+
+
+def handle_disambiguate_surface(kb: Any, surface: str) -> tuple[int, dict[str, Any]]:
+    """Inspect alias graph resolution, collisions, and obsolete redirects for a surface."""
+    clean = surface.strip()
+    if not clean:
+        return 400, {"error": "surface query parameter is required"}
+    graph = AliasResolutionGraph(kb)
+    rep = graph.resolve_surface(clean)
+    return 200, {
+        "disambiguation": asdict(rep),
+        "top_collisions": [
+            {"surface": surf, "candidate_ids": list(cids)}
+            for surf, cids in graph.list_collisions(limit=12)
+        ],
+    }
