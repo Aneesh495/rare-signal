@@ -2,8 +2,10 @@
 
 import { renderConstraintMatrixPanel } from "../charts/constraintMatrixSvg";
 import { renderDslAstCard } from "../charts/dslAstSvg";
+import { renderTierLadderSvg } from "../charts/tierLadderSvg";
 import { renderCandidateCard } from "../components/candidateCard";
 import { renderObjectiveComparatorPanel } from "../components/objectiveComparatorPanel";
+import { renderPromptDslBuilder } from "../components/promptDslBuilder";
 import type { AppState } from "../state/store";
 import { escapeHtml } from "../utils/format";
 
@@ -59,6 +61,7 @@ export function renderPromptLabView(state: AppState): string {
         ${cacheBadge}
       </div>
       ${astCard}
+      ${renderTierLadderSvg(resp.recommended_answer)}
       ${unknownBanner}
       <div style="margin-top:12px;">
         ${cardsHtml || `<p style="color:var(--text-muted);">No candidates returned.</p>`}
@@ -81,6 +84,8 @@ export function renderPromptLabView(state: AppState): string {
             <button type="button" class="rs-btn" data-sample-prompt="Nommer un pays qui se termine par ia">Sample: French</button>
           </div>
         </div>
+
+        ${renderPromptDslBuilder(state.labPrompt)}
 
         <form id="lab-form">
           <div class="rs-field">

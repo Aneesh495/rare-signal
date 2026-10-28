@@ -10,6 +10,7 @@ import type { ConstraintMatrixRowDTO } from "../charts/constraintMatrixSvg";
 import type { EntityRecordDTO } from "../components/entityInspectorModal";
 import type { ObjectiveCompareResponseDTO } from "../components/objectiveComparatorPanel";
 import type { TournamentStandingDTO } from "../components/tournamentPanel";
+import type { DisambiguationResponseDTO } from "../components/aliasCollisionPanel";
 import type {
   AdjudicationEventDTO,
   AutocompleteItemDTO,
@@ -229,5 +230,12 @@ export class RareSignalApiClient {
 
   runTournament(): Promise<{ standings: TournamentStandingDTO[] }> {
     return this.request("GET", "/api/tournament", undefined, { timeoutMs: 25000 });
+  }
+
+  disambiguateSurface(surface: string): Promise<DisambiguationResponseDTO> {
+    return this.request(
+      "GET",
+      `/api/retrieval/disambiguate?surface=${encodeURIComponent(surface)}`,
+    );
   }
 }
