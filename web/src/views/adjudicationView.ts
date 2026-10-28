@@ -1,5 +1,6 @@
 /** Role-based Reversible Answer Adjudication Workbench & Separated External Observations. */
 
+import { renderAdjudicationDiffPanel } from "../components/adjudicationDiffPanel";
 import type { AppState } from "../state/store";
 import { escapeHtml, shortTs } from "../utils/format";
 
@@ -53,6 +54,7 @@ export function renderAdjudicationView(state: AppState): string {
               <p class="rs-panel-subtitle">Curators and Reviewers may accept, reject, or override tiers; Auditors and Reviewers may revert.</p>
             </div>
           </div>
+          ${renderAdjudicationDiffPanel(state.adjRole, state.adjudicationEvents)}
           <form id="adjudicate-form">
             <div class="rs-form-row">
               <div class="rs-field">
@@ -68,9 +70,9 @@ export function renderAdjudicationView(state: AppState): string {
               <div class="rs-field">
                 <label class="rs-label" for="adj-role">Actor Role</label>
                 <select id="adj-role" class="rs-select">
-                  <option value="curator">Curator (accept / reject / override)</option>
-                  <option value="reviewer">Reviewer (all actions + revert)</option>
-                  <option value="auditor">Auditor (revert only)</option>
+                  <option value="curator" ${state.adjRole === "curator" ? "selected" : ""}>Curator (accept / reject / override)</option>
+                  <option value="reviewer" ${state.adjRole === "reviewer" ? "selected" : ""}>Reviewer (all actions + revert)</option>
+                  <option value="auditor" ${state.adjRole === "auditor" ? "selected" : ""}>Auditor (revert only)</option>
                 </select>
               </div>
               <div class="rs-field">

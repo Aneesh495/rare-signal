@@ -314,6 +314,12 @@ function bindEvents(root: HTMLElement): void {
     void runRecommendation();
   });
 
+  onClickAll(root, "[data-dsl-preset]", (el) => {
+    const query = el.getAttribute("data-dsl-preset") ?? "";
+    store.set({ labPrompt: query });
+    void runRecommendation();
+  });
+
   const labInput = qs<HTMLInputElement>(root, "#lab-prompt-input");
   labInput?.addEventListener("input", () => store.set({ labPrompt: labInput.value }));
 
@@ -430,7 +436,27 @@ function bindEvents(root: HTMLElement): void {
   dsSearch?.addEventListener("input", () => store.set({ datasetSearch: dsSearch.value }));
   onClick(root, "#btn-ds-refresh", () => void refreshDatasetPrompts());
 
+  const disInput = qs<HTMLInputElement>(root, "#input-disambiguate-surface");
+  disInput?.addEventListener("input", () => store.set({ disambiguateQuery: disInput.value }));
+  onClick(root, "#btn-disambiguate", async () => {
+    const q = store.get().disambiguateQuery.trim();
+    if (!q) {
+      showToast("error", "Enter an entity or alias surface to trace.");
+      return;
+    }
+    try {
+      const res = await api.disambiguateSurface(q);
+      store.set({ disambiguateResult: res });
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Disambiguation lookup failed");
+    }
+  });
+
   // Adjudication & Observations bindings
+  const adjRoleSel = qs<HTMLSelectElement>(root, "#adj-role");
+  adjRoleSel?.addEventListener("change", () =>
+    store.set({ adjRole: adjRoleSel.value as AdjudicationRole }),
+  );
   const adjForm = qs<HTMLFormElement>(root, "#adjudicate-form");
   adjForm?.addEventListener("submit", async (ev) => {
     ev.preventDefault();

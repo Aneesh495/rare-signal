@@ -1,8 +1,10 @@
 /** Model & Empirical Study Inspector comparing baselines, 3-seed stability, topic holdouts, and miss cases. */
 
+import { renderBrierDecompSvg } from "../charts/brierDecompSvg";
 import { renderModelScoreComparisonSvg } from "../charts/calibrationSvg";
 import { renderCategoryHeatmapSvg } from "../charts/categoryHeatmapSvg";
 import { renderCalibrationSummarySvg } from "../charts/reliabilitySvg";
+import { renderRiskCoverageSvg } from "../charts/riskCoverageSvg";
 import { renderSeedStabilitySvg } from "../charts/seedStabilitySvg";
 import { renderTournamentPanel } from "../components/tournamentPanel";
 import type { AppState } from "../state/store";
@@ -203,6 +205,10 @@ export function renderStudyInspectorView(state: AppState): string {
           <h3 class="rs-panel-title">Calibration Error &amp; Ordinal RPS Diagnostics</h3>
         </div>
         ${renderCalibrationSummarySvg(ev.model_summaries)}
+        <div class="rs-charts-grid-two">
+          ${renderBrierDecompSvg(ev)}
+          ${renderRiskCoverageSvg(ev)}
+        </div>
       </div>
 
       <div class="rs-panel">

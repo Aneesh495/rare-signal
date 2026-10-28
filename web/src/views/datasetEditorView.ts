@@ -1,5 +1,6 @@
 /** Curated Dataset Checker, Corpus Browser, and Custom Prompt Pack Editor. */
 
+import { renderAliasCollisionPanel } from "../components/aliasCollisionPanel";
 import type { AppState } from "../state/store";
 import { escapeHtml } from "../utils/format";
 
@@ -121,6 +122,10 @@ export function renderDatasetEditorView(state: AppState): string {
             <button id="btn-import-prompt" type="submit" class="rs-btn rs-btn-primary">Compile &amp; Add Prompt to Pack</button>
           </form>
         </div>
+      </div>
+
+      <div class="rs-panel">
+        ${renderAliasCollisionPanel(state.disambiguateQuery, state.disambiguateResult)}
       </div>
 
       <div class="rs-panel">

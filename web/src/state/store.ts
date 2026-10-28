@@ -1,10 +1,11 @@
 /** Reactive state store with URL hash routing and local draft persistence. */
 
-import type { ActiveTab, ObjectiveMode, PolicyResponseDTO } from "../types/domain";
+import type { ActiveTab, AdjudicationRole, ObjectiveMode, PolicyResponseDTO } from "../types/domain";
 import type { ConstraintMatrixRowDTO } from "../charts/constraintMatrixSvg";
 import type { EntityRecordDTO } from "../components/entityInspectorModal";
 import type { ObjectiveCompareResponseDTO } from "../components/objectiveComparatorPanel";
 import type { TournamentStandingDTO } from "../components/tournamentPanel";
+import type { DisambiguationResponseDTO } from "../components/aliasCollisionPanel";
 import type {
   AdjudicationEventDTO,
   AutocompleteItemDTO,
@@ -59,11 +60,14 @@ export interface AppState {
   checkerPrompt: string;
   checkerCandidate: string;
   checkerResult: DatasetCheckResponseDTO | null;
+  disambiguateQuery: string;
+  disambiguateResult: DisambiguationResponseDTO | null;
 
   // Reversible Adjudication & Observations state
   adjudicationEvents: AdjudicationEventDTO[];
   adjPromptId: string;
   adjCanonicalId: string;
+  adjRole: AdjudicationRole;
   externalObservations: ExternalObservationDTO[];
 
   // Model & Study Inspector state
@@ -128,10 +132,13 @@ export class StateStore {
       checkerPrompt: readDraft("checkerPrompt", "Name a country in Asia"),
       checkerCandidate: readDraft("checkerCandidate", "Ceylon"),
       checkerResult: null,
+      disambiguateQuery: "Quetzal",
+      disambiguateResult: null,
 
       adjudicationEvents: [],
       adjPromptId: "",
       adjCanonicalId: "",
+      adjRole: "curator",
       externalObservations: [],
 
       evalSummary: null,
