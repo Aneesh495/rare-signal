@@ -1,6 +1,11 @@
 """Evaluation splits, leakage auditing, retrieval benchmarks, and rarity study reports."""
 
 from rare_signal.eval.benchmark_retrieval import RetrievalBenchmarkReport, run_retrieval_benchmark
+from rare_signal.eval.adversarial_probes import (
+    AdversarialProbeCase,
+    AdversarialProbeReport,
+    run_adversarial_probes,
+)
 from rare_signal.eval.calibration_study import (
     BrierDecomposition,
     CalibrationAblationRunner,
@@ -35,6 +40,8 @@ from rare_signal.eval.study_report import write_study_report
 
 __all__ = [
     "ALL_MODEL_NAMES",
+    "AdversarialProbeCase",
+    "AdversarialProbeReport",
     "BrierDecomposition",
     "CalibrationAblationRunner",
     "CategoryVarianceSummary",
@@ -57,6 +64,7 @@ __all__ = [
     "decompose_brier",
     "extract_popularity_miss_cases",
     "partition_by_split",
+    "run_adversarial_probes",
     "run_rarity_evaluation",
     "run_retrieval_benchmark",
     "score_policy_responses",
