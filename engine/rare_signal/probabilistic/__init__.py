@@ -26,6 +26,15 @@ from rare_signal.probabilistic.features import (
     build_prompt_candidate_matrix,
     extract_candidate_features,
 )
+from rare_signal.probabilistic.gradient_boosting_calibrator import (
+    DecisionStump,
+    GradientBoostedResidualCalibrator,
+)
+from rare_signal.probabilistic.mondrian_conformal import (
+    CategoryConformalCalibration,
+    ConformalTierSet,
+    MondrianConformalTierPredictor,
+)
 from rare_signal.probabilistic.ordinal_model import OptimizerTraceEntry, OrdinalHierarchicalRanker
 from rare_signal.probabilistic.plackett_luce import (
     EditorialListSample,
@@ -51,13 +60,18 @@ __all__ = [
     "CalibratedJointRanker",
     "CalibrationMetrics",
     "CategoryPosterior",
+    "CategoryConformalCalibration",
     "ComponentPredictions",
+    "ConformalTierSet",
+    "DecisionStump",
     "EditorialListSample",
     "EditorialTasteBreakdown",
     "EmpiricalBayesRanker",
     "EnsembleUncertaintySummary",
     "FEATURE_NAMES",
+    "GradientBoostedResidualCalibrator",
     "IsotonicCalibrator",
+    "MondrianConformalTierPredictor",
     "OptimizerTraceEntry",
     "OrdinalHierarchicalRanker",
     "PlackettLuceDiagnostics",

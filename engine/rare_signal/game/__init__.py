@@ -7,6 +7,7 @@ from rare_signal.game.blind_mode import (
     create_sealed_view,
     verify_blind_reveal_order,
 )
+from rare_signal.game.cohort_simulator import SimulatedCohortOutcome, TriviaCohortSimulator
 from rare_signal.game.explanations import RoundPromptExplanation, build_prompt_explanation
 from rare_signal.game.observations import ExternalObservation, ObservationRegistry, ObservationSummary
 from rare_signal.game.replay_auditor import ReplayAuditReport, ReplayAuditor, ReplayViolation
@@ -28,6 +29,8 @@ __all__ = [
     "ResearchGameManager",
     "RoundPromptExplanation",
     "SealedPromptView",
+    "SimulatedCohortOutcome",
+    "TriviaCohortSimulator",
     "build_prompt_explanation",
     "compute_label_commitment_hash",
     "create_sealed_view",
