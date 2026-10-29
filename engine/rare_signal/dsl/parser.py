@@ -287,6 +287,12 @@ class DSLParser:
         exact_lens = [int(q.value) for q in parse.lexical if q.operator == "length_exact"]
         if len(set(exact_lens)) > 1:
             issues.append(f"Conflicting exact length constraints: {exact_lens}")
+        min_lens = [int(q.value) for q in parse.lexical if q.operator == "length_min"]
+        max_lens = [int(q.value) for q in parse.lexical if q.operator == "length_max"]
+        if min_lens and max_lens and max(min_lens) > min(max_lens):
+            issues.append(
+                f"Empty length interval: length_min={max(min_lens)} > length_max={min(max_lens)}"
+            )
         if parse.timeframe and parse.timeframe.start_year is not None and parse.timeframe.end_year is not None:
             if parse.timeframe.start_year > parse.timeframe.end_year:
                 issues.append(

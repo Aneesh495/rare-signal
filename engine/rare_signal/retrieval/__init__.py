@@ -8,6 +8,11 @@ from rare_signal.retrieval.fusion import RetrievedCandidate, fuse_retrieval_stag
 from rare_signal.retrieval.inverted_attr_index import IndexIntersectionTrace, InvertedAttributeIndex
 from rare_signal.retrieval.ngram_index import CharNgramIndex
 from rare_signal.retrieval.scheduler import RetrievalResult, RetrievalScheduler
+from rare_signal.retrieval.semantic_reranker import (
+    RerankedEntityResult,
+    SemanticDiversityReranker,
+    jaccard_trigram_similarity,
+)
 from rare_signal.retrieval.svd_semantic import SVDSemanticIndex
 
 __all__ = [
@@ -21,9 +26,12 @@ __all__ = [
     "DisambiguationReport",
     "IndexIntersectionTrace",
     "InvertedAttributeIndex",
+    "RerankedEntityResult",
     "RetrievalResult",
     "RetrievalScheduler",
     "RetrievedCandidate",
     "SVDSemanticIndex",
+    "SemanticDiversityReranker",
     "fuse_retrieval_stages",
+    "jaccard_trigram_similarity",
 ]
