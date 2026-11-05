@@ -62,6 +62,9 @@ from rare_signal.corpus.curated_data.linguistics_morphology_roots import (
 from rare_signal.corpus.curated_data.music_arts import (
     load_music_arts_architecture_entities,
 )
+from rare_signal.corpus.curated_data.music_instruments_forms_composers import (
+    load_music_instruments_forms_entities,
+)
 from rare_signal.corpus.curated_data.music_theory_history import load_music_theory_entities
 from rare_signal.corpus.curated_data.physics_math_pioneers_laws import (
     load_physics_math_pioneers_entities,
@@ -74,8 +77,14 @@ from rare_signal.corpus.curated_data.world_architecture_heritage import (
     load_world_architecture_extended_entities,
 )
 from rare_signal.corpus.curated_data.world_authors_works import load_world_authors_entities
+from rare_signal.corpus.curated_data.world_capitals_regions_registry import (
+    load_world_capitals_regions_entities,
+)
 from rare_signal.corpus.curated_data.world_cinema_sculpture_paintings import (
     load_world_cinema_sculpture_paintings_entities,
+)
+from rare_signal.corpus.curated_data.world_museums_monuments_wonders import (
+    load_world_museums_monuments_entities,
 )
 from rare_signal.corpus.curated_data.world_mythology_religions_folklore import (
     load_world_mythology_extended_entities,
@@ -85,6 +94,9 @@ from rare_signal.corpus.curated_data.world_registries import (
 )
 from rare_signal.corpus.curated_data.world_rivers_mountains_islands import (
     load_world_rivers_mountains_islands_entities,
+)
+from rare_signal.corpus.curated_data.world_scripts_dialects_families import (
+    load_world_scripts_dialects_entities,
 )
 from rare_signal.corpus.curated_data.world_straits_deserts_passes import (
     load_world_straits_deserts_passes_entities,
@@ -114,6 +126,7 @@ __all__ = [
     "load_linguistics_morphology_entities",
     "load_literature_mythology_entities",
     "load_music_arts_architecture_entities",
+    "load_music_instruments_forms_entities",
     "load_music_theory_entities",
     "load_physics_math_pioneers_entities",
     "load_science_extended_entities",
@@ -124,10 +137,13 @@ __all__ = [
     "load_wordplay_lexicon_entities",
     "load_world_architecture_extended_entities",
     "load_world_authors_entities",
+    "load_world_capitals_regions_entities",
     "load_world_cinema_sculpture_paintings_entities",
     "load_world_cities_ports_entities",
+    "load_world_museums_monuments_entities",
     "load_world_mythology_extended_entities",
     "load_world_registries_entities",
     "load_world_rivers_mountains_islands_entities",
+    "load_world_scripts_dialects_entities",
     "load_world_straits_deserts_passes_entities",
 ]
