@@ -307,6 +307,64 @@ func RunNegativeControls(validBundleDir string) (NegativeControlsSummary, error)
 				})
 			},
 		},
+		{
+			name:         "nc12_utility_ranking_inversion",
+			expectedCode: "RANK_ORDER_VIOLATION",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "ranked_recommendations.json"), func(v any) any {
+					root := v.(map[string]any)
+					smps := root["samples"].([]any)
+					for _, item := range smps {
+						resp := item.(map[string]any)["response"].(map[string]any)
+						cands := resp["candidates"].([]any)
+						if len(cands) >= 2 {
+							c0 := cands[0].(map[string]any)
+							c1 := cands[1].(map[string]any)
+							c1["policy_utility"] = c0["policy_utility"].(float64) + 5.0
+							break
+						}
+					}
+					return root
+				})
+			},
+		},
+		{
+			name:         "nc13_timer_budget_blowup",
+			expectedCode: "TIMER_BUDGET_BLOWUP",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "ranked_recommendations.json"), func(v any) any {
+					root := v.(map[string]any)
+					smps := root["samples"].([]any)
+					if len(smps) > 0 {
+						resp := smps[0].(map[string]any)["response"].(map[string]any)
+						resp["elapsed_ms"] = 28500.0
+					}
+					return root
+				})
+			},
+		},
+		{
+			name:         "nc14_invalid_epistemic_tag",
+			expectedCode: "INVALID_CANDIDATE_EPISTEMIC_TAG",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "ranked_recommendations.json"), func(v any) any {
+					root := v.(map[string]any)
+					smps := root["samples"].([]any)
+					for _, item := range smps {
+						resp := item.(map[string]any)["response"].(map[string]any)
+						cands := resp["candidates"].([]any)
+						if len(cands) > 0 {
+							cands[0].(map[string]any)["epistemic_status"] = "fabricated_guarantee"
+							break
+						}
+					}
+					return root
+				})
+			},
+		},
 	}
 
 	results := make([]NegativeControlOutcome, 0, len(specs))

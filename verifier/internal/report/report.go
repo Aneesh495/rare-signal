@@ -14,10 +14,14 @@ import (
 	"github.com/Aneesh495/rare-signal/verifier/internal/dslverify"
 	"github.com/Aneesh495/rare-signal/verifier/internal/evindex"
 	"github.com/Aneesh495/rare-signal/verifier/internal/manifest"
+	"github.com/Aneesh495/rare-signal/verifier/internal/mondrian"
 	"github.com/Aneesh495/rare-signal/verifier/internal/obsisolate"
+	"github.com/Aneesh495/rare-signal/verifier/internal/plackett"
+	"github.com/Aneesh495/rare-signal/verifier/internal/proofverify"
 	"github.com/Aneesh495/rare-signal/verifier/internal/replay"
 	"github.com/Aneesh495/rare-signal/verifier/internal/scoring"
 	"github.com/Aneesh495/rare-signal/verifier/internal/splits"
+	"github.com/Aneesh495/rare-signal/verifier/internal/telemetrycheck"
 	"github.com/Aneesh495/rare-signal/verifier/internal/timetrial"
 	"github.com/Aneesh495/rare-signal/verifier/internal/timing"
 )
@@ -140,6 +144,30 @@ func VerifyBundleDir(bundleDir string) VerifyReport {
 		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
 	}
 	checks = append(checks, "external_observation_separation")
+
+	if _, code, err := plackett.VerifyRankedUtilityOrdering(b); err != nil {
+		checks = append(checks, "ranked_utility_monotonicity")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "ranked_utility_monotonicity")
+
+	if _, code, err := mondrian.VerifyCategoryRepresentation(b); err != nil {
+		checks = append(checks, "mondrian_category_representation")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "mondrian_category_representation")
+
+	if code, err := telemetrycheck.VerifyTimingBudgets(b); err != nil {
+		checks = append(checks, "telemetry_budget_bounds")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "telemetry_budget_bounds")
+
+	if _, code, err := proofverify.VerifyEvidenceEpistemicTags(b); err != nil {
+		checks = append(checks, "evidence_epistemic_tags")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "evidence_epistemic_tags")
 
 	return VerifyReport{
 		Passed:             true,
