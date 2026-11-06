@@ -7,12 +7,16 @@ from rare_signal.corpus.curated_data import (
     load_arts_humanities_extended_entities,
     load_astronomy_catalog_entities,
     load_astronomy_entities,
+    load_astronomy_exoplanets_missions_entities,
+    load_biology_endemic_ecosystems_entities,
     load_biology_entities,
     load_biology_extended_entities,
     load_botanical_culinary_origins_entities,
     load_botany_zoology_species_entities,
     load_chemistry_compounds_entities,
     load_chemistry_entities,
+    load_chemistry_isotopes_minerals_entities,
+    load_computing_algorithms_protocols_entities,
     load_computing_math_extended_entities,
     load_geography_entities,
     load_geography_extended_entities,
@@ -38,11 +42,13 @@ from rare_signal.corpus.curated_data import (
     load_world_capitals_regions_entities,
     load_world_cinema_sculpture_paintings_entities,
     load_world_cities_ports_entities,
+    load_world_literature_poetry_philosophers_entities,
     load_world_museums_monuments_entities,
     load_world_mythology_extended_entities,
     load_world_registries_entities,
     load_world_rivers_mountains_islands_entities,
     load_world_scripts_dialects_entities,
+    load_world_sports_tactics_entities,
     load_world_straits_deserts_passes_entities,
 )
 from rare_signal.corpus.schema import canonical_json_bytes, sha256_hex
@@ -128,6 +134,12 @@ class KnowledgeBase:
         all_entities.extend(load_world_museums_monuments_entities())
         all_entities.extend(load_world_scripts_dialects_entities())
         all_entities.extend(load_music_instruments_forms_entities())
+        all_entities.extend(load_astronomy_exoplanets_missions_entities())
+        all_entities.extend(load_chemistry_isotopes_minerals_entities())
+        all_entities.extend(load_biology_endemic_ecosystems_entities())
+        all_entities.extend(load_computing_algorithms_protocols_entities())
+        all_entities.extend(load_world_sports_tactics_entities())
+        all_entities.extend(load_world_literature_poetry_philosophers_entities())
 
         exonym_map = index_exonyms_by_canonical()
         enriched: list[CanonicalEntity] = []
