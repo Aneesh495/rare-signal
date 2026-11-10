@@ -30,6 +30,7 @@ from rare_signal.eval.family_diagnostics import (
 from rare_signal.eval.leakage import LeakageAuditReport, audit_split_leakage
 from rare_signal.eval.metrics import ModelEvaluationSummary, score_policy_responses
 from rare_signal.eval.miss_analysis import PopularityMissCase, extract_popularity_miss_cases
+from rare_signal.eval.seed_variance_report import SeedPairwiseStability, compute_seed_concordance
 from rare_signal.eval.splits import (
     PartitionedPrompts,
     build_chronological_split,
@@ -55,12 +56,14 @@ __all__ = [
     "RetrievalBenchmarkReport",
     "RiskCoveragePoint",
     "SeedAggregateMetric",
+    "SeedPairwiseStability",
     "analyze_category_family_variance",
     "audit_split_leakage",
     "bootstrap_brier_interval",
     "build_chronological_split",
     "build_topic_holdout_split",
     "compute_risk_coverage_curve",
+    "compute_seed_concordance",
     "decompose_brier",
     "extract_popularity_miss_cases",
     "partition_by_split",

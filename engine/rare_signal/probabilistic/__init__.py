@@ -30,6 +30,10 @@ from rare_signal.probabilistic.gradient_boosting_calibrator import (
     DecisionStump,
     GradientBoostedResidualCalibrator,
 )
+from rare_signal.probabilistic.hierarchical_shrinkage_em import (
+    HierarchicalVarianceEstimate,
+    fit_hierarchical_em,
+)
 from rare_signal.probabilistic.mondrian_conformal import (
     CategoryConformalCalibration,
     ConformalTierSet,
@@ -70,6 +74,7 @@ __all__ = [
     "EnsembleUncertaintySummary",
     "FEATURE_NAMES",
     "GradientBoostedResidualCalibrator",
+    "HierarchicalVarianceEstimate",
     "IsotonicCalibrator",
     "MondrianConformalTierPredictor",
     "OptimizerTraceEntry",
@@ -93,6 +98,7 @@ __all__ = [
     "compute_ordinal_rps",
     "empirical_interval_coverage",
     "extract_candidate_features",
+    "fit_hierarchical_em",
     "fit_model_suite_for_seed",
     "rank_by_editorial_taste",
 ]

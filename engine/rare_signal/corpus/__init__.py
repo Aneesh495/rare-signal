@@ -1,5 +1,17 @@
 """Curated knowledge base, lexical priors, prompt pack builder, and SQLite persistence."""
 
+from rare_signal.corpus.diff_report import (
+    EntityRevisionDelta,
+    PromptPackDelta,
+    diff_entity_snapshots,
+    diff_prompt_packs,
+)
+from rare_signal.corpus.exporter import (
+    ExportManifest,
+    export_annotated_pack_jsonl,
+    export_entities_csv,
+    export_entities_jsonl,
+)
 from rare_signal.corpus.knowledge_base import KnowledgeBase
 from rare_signal.corpus.lexical_priors import (
     compute_orthographic_rarity,
@@ -29,14 +41,22 @@ from rare_signal.corpus.validator import CorpusValidationReport, validate_corpus
 __all__ = [
     "ALLOWED_LICENSES",
     "CorpusValidationReport",
+    "EntityRevisionDelta",
+    "ExportManifest",
     "KnowledgeBase",
     "PackExportStats",
+    "PromptPackDelta",
     "SnapshotImportResult",
     "build_annotated_prompt_pack",
     "canonical_json_bytes",
     "compute_orthographic_rarity",
     "compute_zipf_frequency",
+    "diff_entity_snapshots",
+    "diff_prompt_packs",
     "estimate_answer_availability",
+    "export_annotated_pack_jsonl",
+    "export_entities_csv",
+    "export_entities_jsonl",
     "export_prompts_jsonl",
     "import_evaluation_pack_jsonl",
     "import_licensed_entity_jsonl",

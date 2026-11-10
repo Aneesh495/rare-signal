@@ -13,6 +13,11 @@ from rare_signal.game.observations import ExternalObservation, ObservationRegist
 from rare_signal.game.replay_auditor import ReplayAuditReport, ReplayAuditor, ReplayViolation
 from rare_signal.game.rules import AnswerEvaluation, grade_submission
 from rare_signal.game.session import ActiveRoundState, ResearchGameManager
+from rare_signal.game.streak_analytics import (
+    PlayerMasteryProfile,
+    PromptAttemptLog,
+    analyze_player_mastery,
+)
 
 __all__ = [
     "ActiveRoundState",
@@ -23,6 +28,8 @@ __all__ = [
     "ExternalObservation",
     "ObservationRegistry",
     "ObservationSummary",
+    "PlayerMasteryProfile",
+    "PromptAttemptLog",
     "ReplayAuditReport",
     "ReplayAuditor",
     "ReplayViolation",
@@ -31,6 +38,7 @@ __all__ = [
     "SealedPromptView",
     "SimulatedCohortOutcome",
     "TriviaCohortSimulator",
+    "analyze_player_mastery",
     "build_prompt_explanation",
     "compute_label_commitment_hash",
     "create_sealed_view",
