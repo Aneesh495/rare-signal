@@ -6,6 +6,7 @@ import { renderCategoryHeatmapSvg } from "../charts/categoryHeatmapSvg";
 import { renderCalibrationSummarySvg } from "../charts/reliabilitySvg";
 import { renderRiskCoverageSvg } from "../charts/riskCoverageSvg";
 import { renderSeedStabilitySvg } from "../charts/seedStabilitySvg";
+import { renderTelemetryPanel } from "../components/telemetryPanel";
 import { renderTournamentPanel } from "../components/tournamentPanel";
 import type { AppState } from "../state/store";
 import { escapeHtml, fmtNum, pct } from "../utils/format";
@@ -230,6 +231,13 @@ export function renderStudyInspectorView(state: AppState): string {
         </div>
         ${renderCategoryHeatmapSvg(ev.model_summaries["calibrated_joint"], ev.model_summaries["popularity"])}
       </div>
+
+      ${renderTelemetryPanel(
+        state.telemetryRoutes,
+        state.overview?.cache.entries ?? 0,
+        state.overview?.cache.hits ?? 0,
+        state.overview?.cache.misses ?? 0,
+      )}
 
       <div class="rs-panel">
         <div class="rs-panel-header">

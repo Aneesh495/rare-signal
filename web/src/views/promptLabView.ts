@@ -1,11 +1,14 @@
 /** Prompt Lab & Ranked Suggestion View separating objectives, risk constraints, and evidence. */
 
+import { renderCohortSimSvg } from "../charts/cohortSimSvg";
+import { renderConformalBandSvg } from "../charts/conformalBandSvg";
 import { renderConstraintMatrixPanel } from "../charts/constraintMatrixSvg";
 import { renderDslAstCard } from "../charts/dslAstSvg";
 import { renderTierLadderSvg } from "../charts/tierLadderSvg";
 import { renderCandidateCard } from "../components/candidateCard";
 import { renderObjectiveComparatorPanel } from "../components/objectiveComparatorPanel";
 import { renderPromptDslBuilder } from "../components/promptDslBuilder";
+import { renderTasteBreakdownPanel } from "../components/tasteBreakdownPanel";
 import type { AppState } from "../state/store";
 import { escapeHtml } from "../utils/format";
 
@@ -61,7 +64,12 @@ export function renderPromptLabView(state: AppState): string {
         ${cacheBadge}
       </div>
       ${astCard}
+      ${renderTasteBreakdownPanel(resp.recommended_answer)}
       ${renderTierLadderSvg(resp.recommended_answer)}
+      <div class="rs-charts-grid-two">
+        ${renderCohortSimSvg(resp.candidates)}
+        ${renderConformalBandSvg(resp.candidates)}
+      </div>
       ${unknownBanner}
       <div style="margin-top:12px;">
         ${cardsHtml || `<p style="color:var(--text-muted);">No candidates returned.</p>`}
