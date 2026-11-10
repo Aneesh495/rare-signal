@@ -11,6 +11,7 @@ import type { EntityRecordDTO } from "../components/entityInspectorModal";
 import type { ObjectiveCompareResponseDTO } from "../components/objectiveComparatorPanel";
 import type { TournamentStandingDTO } from "../components/tournamentPanel";
 import type { DisambiguationResponseDTO } from "../components/aliasCollisionPanel";
+import type { RouteTelemetryRowDTO } from "../charts/telemetryLatencySvg";
 import type {
   AdjudicationEventDTO,
   AutocompleteItemDTO,
@@ -237,5 +238,9 @@ export class RareSignalApiClient {
       "GET",
       `/api/retrieval/disambiguate?surface=${encodeURIComponent(surface)}`,
     );
+  }
+
+  getTelemetry(): Promise<{ routes: RouteTelemetryRowDTO[] }> {
+    return this.request("GET", "/api/diagnostics/telemetry");
   }
 }

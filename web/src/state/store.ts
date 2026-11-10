@@ -6,6 +6,7 @@ import type { EntityRecordDTO } from "../components/entityInspectorModal";
 import type { ObjectiveCompareResponseDTO } from "../components/objectiveComparatorPanel";
 import type { TournamentStandingDTO } from "../components/tournamentPanel";
 import type { DisambiguationResponseDTO } from "../components/aliasCollisionPanel";
+import type { RouteTelemetryRowDTO } from "../charts/telemetryLatencySvg";
 import type {
   AdjudicationEventDTO,
   AutocompleteItemDTO,
@@ -75,6 +76,7 @@ export interface AppState {
   evalLoading: boolean;
   tournamentStandings: TournamentStandingDTO[];
   tournamentLoading: boolean;
+  telemetryRoutes: RouteTelemetryRowDTO[];
 }
 
 const VALID_TABS: ActiveTab[] = ["challenge", "prompt_lab", "dataset", "adjudication", "study"];
@@ -145,6 +147,7 @@ export class StateStore {
       evalLoading: false,
       tournamentStandings: [],
       tournamentLoading: false,
+      telemetryRoutes: [],
     };
   }
 

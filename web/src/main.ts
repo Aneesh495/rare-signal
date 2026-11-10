@@ -551,6 +551,15 @@ function bindEvents(root: HTMLElement): void {
       showToast("error", err instanceof Error ? err.message : "Tournament failed");
     }
   });
+
+  onClick(root, "#btn-refresh-telemetry", async () => {
+    try {
+      const res = await api.getTelemetry();
+      store.set({ telemetryRoutes: res.routes });
+    } catch (err) {
+      showToast("error", err instanceof Error ? err.message : "Telemetry fetch failed");
+    }
+  });
 }
 
 function renderApp(): void {
