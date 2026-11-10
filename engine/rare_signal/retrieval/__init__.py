@@ -6,6 +6,11 @@ from rare_signal.retrieval.bm25 import BM25Index
 from rare_signal.retrieval.bounded_join import BoundedJoinRetriever
 from rare_signal.retrieval.fusion import RetrievedCandidate, fuse_retrieval_stages
 from rare_signal.retrieval.inverted_attr_index import IndexIntersectionTrace, InvertedAttributeIndex
+from rare_signal.retrieval.phonetic_fuzzy_rerank import (
+    FuzzyRecoveryHit,
+    damerau_levenshtein,
+    recover_fuzzy_candidates,
+)
 from rare_signal.retrieval.ngram_index import CharNgramIndex
 from rare_signal.retrieval.scheduler import RetrievalResult, RetrievalScheduler
 from rare_signal.retrieval.semantic_reranker import (
@@ -24,6 +29,7 @@ __all__ = [
     "CacheStats",
     "CharNgramIndex",
     "DisambiguationReport",
+    "FuzzyRecoveryHit",
     "IndexIntersectionTrace",
     "InvertedAttributeIndex",
     "RerankedEntityResult",
@@ -32,6 +38,8 @@ __all__ = [
     "RetrievedCandidate",
     "SVDSemanticIndex",
     "SemanticDiversityReranker",
+    "damerau_levenshtein",
     "fuse_retrieval_stages",
     "jaccard_trigram_similarity",
+    "recover_fuzzy_candidates",
 ]
