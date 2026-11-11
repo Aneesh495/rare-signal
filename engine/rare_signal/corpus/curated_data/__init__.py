@@ -116,8 +116,38 @@ from rare_signal.corpus.curated_data.world_rivers_mountains_islands import (
 from rare_signal.corpus.curated_data.world_scripts_dialects_families import (
     load_world_scripts_dialects_entities,
 )
+from rare_signal.corpus.curated_data.culinary_cheeses_pastas_teas_chefs import (
+    load_culinary_cheeses_pastas_teas_entities,
+)
+from rare_signal.corpus.curated_data.history_ancient_civilizations_battles import (
+    load_history_ancient_civilizations_battles_entities,
+)
+from rare_signal.corpus.curated_data.history_empires_dynasties_explorers import (
+    load_history_empires_dynasties_entities,
+)
+from rare_signal.corpus.curated_data.medical_anatomy_pathogens_pharmacology import (
+    load_medical_anatomy_pharmacology_entities,
+)
+from rare_signal.corpus.curated_data.science_discoveries_inventions_instruments import (
+    load_science_instruments_inventions_entities,
+)
+from rare_signal.corpus.curated_data.world_bridges_dams_tunnels_lighthouses import (
+    load_world_bridges_dams_tunnels_entities,
+)
+from rare_signal.corpus.curated_data.world_currencies_weights_calendars import (
+    load_world_currencies_calendars_entities,
+)
+from rare_signal.corpus.curated_data.world_islands_archipelagos_peninsulas import (
+    load_world_islands_peninsulas_entities,
+)
+from rare_signal.corpus.curated_data.world_lakes_falls_caves_canyons import (
+    load_world_lakes_falls_caves_entities,
+)
 from rare_signal.corpus.curated_data.world_straits_deserts_passes import (
     load_world_straits_deserts_passes_entities,
+)
+from rare_signal.corpus.curated_data.world_volcanoes_glaciers_tectonics import (
+    load_world_volcanoes_tectonics_entities,
 )
 
 __all__ = [
@@ -138,20 +168,25 @@ __all__ = [
     "load_chemistry_isotopes_minerals_entities",
     "load_computing_algorithms_protocols_entities",
     "load_computing_math_extended_entities",
+    "load_culinary_cheeses_pastas_teas_entities",
     "load_geography_entities",
     "load_geography_extended_entities",
     "load_geology_paleontology_entities",
+    "load_history_ancient_civilizations_battles_entities",
+    "load_history_empires_dynasties_entities",
     "load_history_entities",
     "load_history_extended_entities",
     "load_language_culinary_games_math_entities",
     "load_linguistics_corpus_entities",
     "load_linguistics_morphology_entities",
     "load_literature_mythology_entities",
+    "load_medical_anatomy_pharmacology_entities",
     "load_music_arts_architecture_entities",
     "load_music_instruments_forms_entities",
     "load_music_theory_entities",
     "load_physics_math_pioneers_entities",
     "load_science_extended_entities",
+    "load_science_instruments_inventions_entities",
     "load_scientific_pioneers_theorems_entities",
     "load_sports_culinary_extended_entities",
     "load_treaties_constitutions_entities",
@@ -159,9 +194,13 @@ __all__ = [
     "load_wordplay_lexicon_entities",
     "load_world_architecture_extended_entities",
     "load_world_authors_entities",
+    "load_world_bridges_dams_tunnels_entities",
     "load_world_capitals_regions_entities",
     "load_world_cinema_sculpture_paintings_entities",
     "load_world_cities_ports_entities",
+    "load_world_currencies_calendars_entities",
+    "load_world_islands_peninsulas_entities",
+    "load_world_lakes_falls_caves_entities",
     "load_world_literature_poetry_philosophers_entities",
     "load_world_museums_monuments_entities",
     "load_world_mythology_extended_entities",
@@ -170,4 +209,5 @@ __all__ = [
     "load_world_scripts_dialects_entities",
     "load_world_sports_tactics_entities",
     "load_world_straits_deserts_passes_entities",
+    "load_world_volcanoes_tectonics_entities",
 ]
