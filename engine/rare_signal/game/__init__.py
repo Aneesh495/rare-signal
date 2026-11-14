@@ -10,6 +10,7 @@ from rare_signal.game.blind_mode import (
 from rare_signal.game.cohort_simulator import SimulatedCohortOutcome, TriviaCohortSimulator
 from rare_signal.game.explanations import RoundPromptExplanation, build_prompt_explanation
 from rare_signal.game.observations import ExternalObservation, ObservationRegistry, ObservationSummary
+from rare_signal.game.pack_authoring_lint import PackLintFinding, PackLintReport, lint_curated_pack
 from rare_signal.game.replay_auditor import ReplayAuditReport, ReplayAuditor, ReplayViolation
 from rare_signal.game.rules import AnswerEvaluation, grade_submission
 from rare_signal.game.session import ActiveRoundState, ResearchGameManager
@@ -28,6 +29,8 @@ __all__ = [
     "ExternalObservation",
     "ObservationRegistry",
     "ObservationSummary",
+    "PackLintFinding",
+    "PackLintReport",
     "PlayerMasteryProfile",
     "PromptAttemptLog",
     "ReplayAuditReport",
@@ -43,5 +46,6 @@ __all__ = [
     "compute_label_commitment_hash",
     "create_sealed_view",
     "grade_submission",
+    "lint_curated_pack",
     "verify_blind_reveal_order",
 ]

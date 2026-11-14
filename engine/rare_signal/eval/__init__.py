@@ -15,6 +15,11 @@ from rare_signal.eval.calibration_study import (
     compute_risk_coverage_curve,
     decompose_brier,
 )
+from rare_signal.eval.counterfactual_policy_eval import (
+    CounterfactualEvalSummary,
+    LoggedActionSample,
+    evaluate_doubly_robust,
+)
 from rare_signal.eval.evaluate_rarity import (
     ALL_MODEL_NAMES,
     RarityEvaluationReport,
@@ -31,6 +36,7 @@ from rare_signal.eval.leakage import LeakageAuditReport, audit_split_leakage
 from rare_signal.eval.metrics import ModelEvaluationSummary, score_policy_responses
 from rare_signal.eval.miss_analysis import PopularityMissCase, extract_popularity_miss_cases
 from rare_signal.eval.seed_variance_report import SeedPairwiseStability, compute_seed_concordance
+from rare_signal.eval.slice_robustness import SliceMetricRow, evaluate_robustness_slices
 from rare_signal.eval.splits import (
     PartitionedPrompts,
     build_chronological_split,
@@ -46,7 +52,9 @@ __all__ = [
     "BrierDecomposition",
     "CalibrationAblationRunner",
     "CategoryVarianceSummary",
+    "CounterfactualEvalSummary",
     "LeakageAuditReport",
+    "LoggedActionSample",
     "ModelCalibrationAblation",
     "ModelEvaluationSummary",
     "PartitionedPrompts",
@@ -57,6 +65,7 @@ __all__ = [
     "RiskCoveragePoint",
     "SeedAggregateMetric",
     "SeedPairwiseStability",
+    "SliceMetricRow",
     "analyze_category_family_variance",
     "audit_split_leakage",
     "bootstrap_brier_interval",
@@ -65,6 +74,8 @@ __all__ = [
     "compute_risk_coverage_curve",
     "compute_seed_concordance",
     "decompose_brier",
+    "evaluate_doubly_robust",
+    "evaluate_robustness_slices",
     "extract_popularity_miss_cases",
     "partition_by_split",
     "run_adversarial_probes",
