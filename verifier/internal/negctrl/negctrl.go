@@ -365,6 +365,51 @@ func RunNegativeControls(validBundleDir string) (NegativeControlsSummary, error)
 				})
 			},
 		},
+		{
+			name:         "nc15_cohort_familiarity_inversion",
+			expectedCode: "INVALID_MISS_CASE",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "rarity_eval.json"), func(v any) any {
+					root := v.(map[string]any)
+					mcs := root["miss_cases"].([]any)
+					if len(mcs) > 0 {
+						mcs[0].(map[string]any)["popularity_pick_familiarity"] = 0.99
+					}
+					return root
+				})
+			},
+		},
+		{
+			name:         "nc16_manifest_path_traversal",
+			expectedCode: "MANIFEST_PATH_TRAVERSAL",
+			rehash:       false,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "manifest.json"), func(v any) any {
+					root := v.(map[string]any)
+					files := root["files"].(map[string]any)
+					files["../escape.json"] = map[string]any{
+						"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"bytes":  42,
+					}
+					return root
+				})
+			},
+		},
+		{
+			name:         "nc17_invalid_prompt_timestamp",
+			expectedCode: "INVALID_TIMESTAMP_FORMAT",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "prompt_ledger.json"), func(v any) any {
+					arr := v.([]any)
+					if len(arr) > 0 {
+						arr[0].(map[string]any)["created_at_utc"] = "not-an-iso-timestamp"
+					}
+					return arr
+				})
+			},
+		},
 	}
 
 	results := make([]NegativeControlOutcome, 0, len(specs))
