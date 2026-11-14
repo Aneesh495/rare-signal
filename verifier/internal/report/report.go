@@ -9,16 +9,20 @@ import (
 	"github.com/Aneesh495/rare-signal/verifier/internal/calibcheck"
 	"github.com/Aneesh495/rare-signal/verifier/internal/calibration"
 	"github.com/Aneesh495/rare-signal/verifier/internal/canonical"
+	"github.com/Aneesh495/rare-signal/verifier/internal/cohortcheck"
 	"github.com/Aneesh495/rare-signal/verifier/internal/conformal"
 	"github.com/Aneesh495/rare-signal/verifier/internal/drift"
 	"github.com/Aneesh495/rare-signal/verifier/internal/dslverify"
 	"github.com/Aneesh495/rare-signal/verifier/internal/evindex"
+	"github.com/Aneesh495/rare-signal/verifier/internal/hashaudit"
+	"github.com/Aneesh495/rare-signal/verifier/internal/latencyhist"
 	"github.com/Aneesh495/rare-signal/verifier/internal/manifest"
 	"github.com/Aneesh495/rare-signal/verifier/internal/mondrian"
 	"github.com/Aneesh495/rare-signal/verifier/internal/obsisolate"
 	"github.com/Aneesh495/rare-signal/verifier/internal/plackett"
 	"github.com/Aneesh495/rare-signal/verifier/internal/proofverify"
 	"github.com/Aneesh495/rare-signal/verifier/internal/replay"
+	"github.com/Aneesh495/rare-signal/verifier/internal/schemaaudit"
 	"github.com/Aneesh495/rare-signal/verifier/internal/scoring"
 	"github.com/Aneesh495/rare-signal/verifier/internal/splits"
 	"github.com/Aneesh495/rare-signal/verifier/internal/telemetrycheck"
@@ -41,7 +45,13 @@ type VerifyReport struct {
 }
 
 func VerifyBundleDir(bundleDir string) VerifyReport {
-	checks := make([]string, 0, 7)
+	checks := make([]string, 0, 12)
+
+	if _, code, err := hashaudit.AuditManifestSafety(bundleDir); err != nil {
+		checks = append(checks, "manifest_path_and_hex_safety")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "manifest_path_and_hex_safety")
 
 	m, code, err := manifest.VerifyDirectory(bundleDir)
 	checks = append(checks, "manifest_sha256")
@@ -168,6 +178,24 @@ func VerifyBundleDir(bundleDir string) VerifyReport {
 		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
 	}
 	checks = append(checks, "evidence_epistemic_tags")
+
+	if _, code, err := schemaaudit.VerifyBundleSchemaHygiene(b); err != nil {
+		checks = append(checks, "schema_id_and_timestamp_hygiene")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "schema_id_and_timestamp_hygiene")
+
+	if _, code, err := latencyhist.ComputeAndVerifyLatencyQuantiles(b, 5000.0); err != nil {
+		checks = append(checks, "latency_p95_quantile_bounds")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "latency_p95_quantile_bounds")
+
+	if _, code, err := cohortcheck.VerifyPopularityMissCases(b); err != nil {
+		checks = append(checks, "cohort_miss_case_consistency")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "cohort_miss_case_consistency")
 
 	return VerifyReport{
 		Passed:             true,
