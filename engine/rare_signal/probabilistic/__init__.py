@@ -47,6 +47,10 @@ from rare_signal.probabilistic.plackett_luce import (
     RankedEditorialChoice,
 )
 from rare_signal.probabilistic.selection_bias import SelectionBiasCorrector, SelectionBiasReport
+from rare_signal.probabilistic.survival_latency_model import (
+    SurvivalCompletionEstimate,
+    WeibullLatencySurvivalModel,
+)
 from rare_signal.probabilistic.training import (
     SplitDataset,
     TrainedModelSuite,
@@ -86,7 +90,9 @@ __all__ = [
     "SelectionBiasCorrector",
     "SelectionBiasReport",
     "SplitDataset",
+    "SurvivalCompletionEstimate",
     "TrainedModelSuite",
+    "WeibullLatencySurvivalModel",
     "aggregate_seed_predictions",
     "analyze_editorial_taste",
     "build_conformal_utility_band",

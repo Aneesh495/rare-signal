@@ -2,6 +2,10 @@
 
 from rare_signal.normalization.aliases import AliasCollisionIndex, AliasCollisionReport
 from rare_signal.normalization.canonicalizer import CanonicalNormalizer, NormalizedSurface
+from rare_signal.normalization.compound_splitter import (
+    normalize_token_signature,
+    split_compound_tokens,
+)
 from rare_signal.normalization.multilingual_lexicon import (
     expand_orthographic_variants,
     transliterate_to_latin,
@@ -28,6 +32,8 @@ __all__ = [
     "fold_unicode",
     "normalize_punctuation",
     "normalize_roman_numerals",
+    "normalize_token_signature",
+    "split_compound_tokens",
     "strip_diacritics",
     "transliterate_to_latin",
 ]
