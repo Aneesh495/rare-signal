@@ -2,6 +2,10 @@
 
 from rare_signal.probabilistic.agreement import AnnotatorAgreementReport, compute_annotator_agreement
 from rare_signal.probabilistic.baselines import BaselineRanker, ComponentPredictions
+from rare_signal.probabilistic.bayesian_logistic_probit import (
+    BayesianProbitRanker,
+    ProbitFitDiagnostics,
+)
 from rare_signal.probabilistic.bootstrap_ensemble import (
     EnsembleUncertaintySummary,
     aggregate_seed_predictions,
@@ -39,6 +43,10 @@ from rare_signal.probabilistic.mondrian_conformal import (
     ConformalTierSet,
     MondrianConformalTierPredictor,
 )
+from rare_signal.probabilistic.ordinal_calibration_diagnostics import (
+    OrdinalCalibrationDiagnostics,
+    compute_ordinal_diagnostics,
+)
 from rare_signal.probabilistic.ordinal_model import OptimizerTraceEntry, OrdinalHierarchicalRanker
 from rare_signal.probabilistic.plackett_luce import (
     EditorialListSample,
@@ -65,6 +73,7 @@ from rare_signal.probabilistic.uncertainty import (
 __all__ = [
     "AnnotatorAgreementReport",
     "BaselineRanker",
+    "BayesianProbitRanker",
     "CalibratedJointRanker",
     "CalibrationMetrics",
     "CategoryPosterior",
@@ -82,10 +91,12 @@ __all__ = [
     "IsotonicCalibrator",
     "MondrianConformalTierPredictor",
     "OptimizerTraceEntry",
+    "OrdinalCalibrationDiagnostics",
     "OrdinalHierarchicalRanker",
     "PlackettLuceDiagnostics",
     "PlackettLuceRanker",
     "PlattCalibrator",
+    "ProbitFitDiagnostics",
     "RankedEditorialChoice",
     "SelectionBiasCorrector",
     "SelectionBiasReport",
@@ -101,6 +112,7 @@ __all__ = [
     "compute_annotator_agreement",
     "compute_credible_interval",
     "compute_ece_and_brier",
+    "compute_ordinal_diagnostics",
     "compute_ordinal_rps",
     "empirical_interval_coverage",
     "extract_candidate_features",
