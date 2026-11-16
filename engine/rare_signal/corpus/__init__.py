@@ -36,12 +36,20 @@ from rare_signal.corpus.sqlite_store import (
     load_prompts_from_sqlite,
     save_corpus_atomic,
 )
+from rare_signal.corpus.taxonomy_hierarchy import (
+    ENTITY_TAXONOMY,
+    EntityTypeSpec,
+    get_type_ancestors,
+    list_types_for_category,
+)
 from rare_signal.corpus.validator import CorpusValidationReport, validate_corpus
 
 __all__ = [
     "ALLOWED_LICENSES",
     "CorpusValidationReport",
+    "ENTITY_TAXONOMY",
     "EntityRevisionDelta",
+    "EntityTypeSpec",
     "ExportManifest",
     "KnowledgeBase",
     "PackExportStats",
@@ -58,8 +66,10 @@ __all__ = [
     "export_entities_csv",
     "export_entities_jsonl",
     "export_prompts_jsonl",
+    "get_type_ancestors",
     "import_evaluation_pack_jsonl",
     "import_licensed_entity_jsonl",
+    "list_types_for_category",
     "load_entities_from_sqlite",
     "load_prompts_from_sqlite",
     "save_corpus_atomic",
