@@ -1,6 +1,8 @@
 /** Timed 25-second Rarity Challenge view with blind mode, autocomplete, and post-round dive chart. */
 
 import { renderBathymetrySvg } from "../charts/bathymetrySvg";
+import { renderDepthProgressSvg } from "../charts/depthProgressSvg";
+import { renderPlayerMasteryPanel } from "../components/playerMasteryPanel";
 import type { AppState } from "../state/store";
 import { escapeHtml, fmtMetres, shortTs } from "../utils/format";
 
@@ -207,6 +209,8 @@ export function renderChallengeView(state: AppState): string {
             </div>
           </div>
           ${renderBathymetrySvg(rnd)}
+          ${renderDepthProgressSvg(rnd)}
+          ${renderPlayerMasteryPanel(rnd, state.overview)}
         </aside>
       </div>
     </section>

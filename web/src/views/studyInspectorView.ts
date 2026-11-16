@@ -6,6 +6,9 @@ import { renderCategoryHeatmapSvg } from "../charts/categoryHeatmapSvg";
 import { renderCalibrationSummarySvg } from "../charts/reliabilitySvg";
 import { renderRiskCoverageSvg } from "../charts/riskCoverageSvg";
 import { renderSeedStabilitySvg } from "../charts/seedStabilitySvg";
+import { renderSlicePerformanceSvg } from "../charts/slicePerformanceSvg";
+import { renderMissCaseExplorerPanel } from "../components/missCaseExplorerPanel";
+import { renderSliceAuditTable } from "../components/sliceAuditTable";
 import { renderTelemetryPanel } from "../components/telemetryPanel";
 import { renderTournamentPanel } from "../components/tournamentPanel";
 import type { AppState } from "../state/store";
@@ -199,13 +202,17 @@ export function renderStudyInspectorView(state: AppState): string {
             <tbody>${missRows}</tbody>
           </table>
         </div>
+        ${renderMissCaseExplorerPanel(ev.miss_cases)}
       </div>
+
+      ${renderSliceAuditTable(ev)}
 
       <div class="rs-panel">
         <div class="rs-panel-header">
           <h3 class="rs-panel-title">Calibration Error &amp; Ordinal RPS Diagnostics</h3>
         </div>
         ${renderCalibrationSummarySvg(ev.model_summaries)}
+        ${renderSlicePerformanceSvg(ev.model_summaries["calibrated_joint"], ev.model_summaries["popularity"], ev.model_summaries["raw_frequency"])}
         <div class="rs-charts-grid-two">
           ${renderBrierDecompSvg(ev)}
           ${renderRiskCoverageSvg(ev)}
