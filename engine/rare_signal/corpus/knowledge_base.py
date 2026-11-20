@@ -8,16 +8,21 @@ from rare_signal.corpus.curated_data import (
     load_astronomy_catalog_entities,
     load_astronomy_entities,
     load_astronomy_exoplanets_missions_entities,
+    load_astronomy_galaxies_stars_entities,
     load_biology_endemic_ecosystems_entities,
     load_biology_entities,
     load_biology_extended_entities,
     load_botanical_culinary_origins_entities,
+    load_botany_medicinal_trees_entities,
     load_botany_zoology_species_entities,
     load_chemistry_compounds_entities,
     load_chemistry_entities,
     load_chemistry_isotopes_minerals_entities,
     load_computing_algorithms_protocols_entities,
     load_computing_math_extended_entities,
+    load_computing_systems_standards_entities,
+    load_earth_rocks_gemstones_entities,
+    load_food_regional_breads_sauces_entities,
     load_geography_entities,
     load_geography_extended_entities,
     load_geology_paleontology_entities,
@@ -34,6 +39,8 @@ from rare_signal.corpus.curated_data import (
     load_music_arts_architecture_entities,
     load_music_instruments_forms_entities,
     load_music_theory_entities,
+    load_nobel_fields_turing_entities,
+    load_olympic_cities_stadiums_entities,
     load_physics_math_pioneers_entities,
     load_science_extended_entities,
     load_science_instruments_inventions_entities,
@@ -44,11 +51,14 @@ from rare_signal.corpus.curated_data import (
     load_wordplay_lexicon_entities,
     load_world_architecture_extended_entities,
     load_world_authors_entities,
+    load_world_authors_poets_entities,
     load_world_bridges_dams_tunnels_entities,
     load_world_capitals_regions_entities,
     load_world_cinema_sculpture_paintings_entities,
     load_world_cities_ports_entities,
+    load_world_classical_symphonies_entities,
     load_world_currencies_calendars_entities,
+    load_world_folklore_creatures_entities,
     load_world_islands_peninsulas_entities,
     load_world_lakes_falls_caves_entities,
     load_world_literature_poetry_philosophers_entities,
@@ -160,6 +170,16 @@ class KnowledgeBase:
         all_entities.extend(load_medical_anatomy_pharmacology_entities())
         all_entities.extend(load_world_currencies_calendars_entities())
         all_entities.extend(load_culinary_cheeses_pastas_teas_entities())
+        all_entities.extend(load_world_authors_poets_entities())
+        all_entities.extend(load_nobel_fields_turing_entities())
+        all_entities.extend(load_world_classical_symphonies_entities())
+        all_entities.extend(load_earth_rocks_gemstones_entities())
+        all_entities.extend(load_botany_medicinal_trees_entities())
+        all_entities.extend(load_olympic_cities_stadiums_entities())
+        all_entities.extend(load_world_folklore_creatures_entities())
+        all_entities.extend(load_astronomy_galaxies_stars_entities())
+        all_entities.extend(load_food_regional_breads_sauces_entities())
+        all_entities.extend(load_computing_systems_standards_entities())
 
         exonym_map = index_exonyms_by_canonical()
         enriched: list[CanonicalEntity] = []
