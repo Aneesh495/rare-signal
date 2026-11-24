@@ -8,13 +8,16 @@ import (
 	"github.com/Aneesh495/rare-signal/verifier/internal/bundle"
 	"github.com/Aneesh495/rare-signal/verifier/internal/calibcheck"
 	"github.com/Aneesh495/rare-signal/verifier/internal/calibration"
+	"github.com/Aneesh495/rare-signal/verifier/internal/calibrationcurve"
 	"github.com/Aneesh495/rare-signal/verifier/internal/canonical"
 	"github.com/Aneesh495/rare-signal/verifier/internal/cohortcheck"
 	"github.com/Aneesh495/rare-signal/verifier/internal/conformal"
 	"github.com/Aneesh495/rare-signal/verifier/internal/drift"
 	"github.com/Aneesh495/rare-signal/verifier/internal/dslverify"
+	"github.com/Aneesh495/rare-signal/verifier/internal/entityhygiene"
 	"github.com/Aneesh495/rare-signal/verifier/internal/evindex"
 	"github.com/Aneesh495/rare-signal/verifier/internal/hashaudit"
+	"github.com/Aneesh495/rare-signal/verifier/internal/intervalbounds"
 	"github.com/Aneesh495/rare-signal/verifier/internal/latencyhist"
 	"github.com/Aneesh495/rare-signal/verifier/internal/manifest"
 	"github.com/Aneesh495/rare-signal/verifier/internal/mondrian"
@@ -26,6 +29,7 @@ import (
 	"github.com/Aneesh495/rare-signal/verifier/internal/scoring"
 	"github.com/Aneesh495/rare-signal/verifier/internal/splits"
 	"github.com/Aneesh495/rare-signal/verifier/internal/telemetrycheck"
+	"github.com/Aneesh495/rare-signal/verifier/internal/tiercheck"
 	"github.com/Aneesh495/rare-signal/verifier/internal/timetrial"
 	"github.com/Aneesh495/rare-signal/verifier/internal/timing"
 )
@@ -196,6 +200,30 @@ func VerifyBundleDir(bundleDir string) VerifyReport {
 		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
 	}
 	checks = append(checks, "cohort_miss_case_consistency")
+
+	if _, code, err := intervalbounds.VerifyScoreAndRiskBounds(b); err != nil {
+		checks = append(checks, "expected_points_and_cvar_bounds")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "expected_points_and_cvar_bounds")
+
+	if _, code, err := calibrationcurve.VerifyTopKRecallMonotonicity(b); err != nil {
+		checks = append(checks, "model_recall_score_range")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "model_recall_score_range")
+
+	if _, code, err := tiercheck.VerifyLedgerTierConsistency(b); err != nil {
+		checks = append(checks, "ledger_tier_and_top_membership")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "ledger_tier_and_top_membership")
+
+	if _, code, err := entityhygiene.VerifyRankedOutputHygiene(b); err != nil {
+		checks = append(checks, "ranked_utf8_and_alias_hygiene")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "ranked_utf8_and_alias_hygiene")
 
 	return VerifyReport{
 		Passed:             true,

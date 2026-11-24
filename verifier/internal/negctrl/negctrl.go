@@ -410,6 +410,21 @@ func RunNegativeControls(validBundleDir string) (NegativeControlsSummary, error)
 				})
 			},
 		},
+		{
+			name:         "nc18_orphan_top_editorial",
+			expectedCode: "TOP_EDITORIAL_NOT_IN_EXPECTED",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "prompt_ledger.json"), func(v any) any {
+					arr := v.([]any)
+					if len(arr) > 0 {
+						p0 := arr[0].(map[string]any)
+						p0["top_editorial_ids"] = []any{"ghost:not_in_expected"}
+					}
+					return arr
+				})
+			},
+		},
 	}
 
 	results := make([]NegativeControlOutcome, 0, len(specs))
