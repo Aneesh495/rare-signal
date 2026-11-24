@@ -3,11 +3,14 @@
 import { renderBrierDecompSvg } from "../charts/brierDecompSvg";
 import { renderModelScoreComparisonSvg } from "../charts/calibrationSvg";
 import { renderCategoryHeatmapSvg } from "../charts/categoryHeatmapSvg";
+import { renderCategoryPriorBubbleSvg } from "../charts/categoryPriorBubbleSvg";
 import { renderCalibrationSummarySvg } from "../charts/reliabilitySvg";
 import { renderRiskCoverageSvg } from "../charts/riskCoverageSvg";
+import { renderSeedConcordanceSvg } from "../charts/seedConcordanceSvg";
 import { renderSeedStabilitySvg } from "../charts/seedStabilitySvg";
 import { renderSlicePerformanceSvg } from "../charts/slicePerformanceSvg";
 import { renderMissCaseExplorerPanel } from "../components/missCaseExplorerPanel";
+import { renderModelDeltaSummaryPanel } from "../components/modelDeltaSummaryPanel";
 import { renderSliceAuditTable } from "../components/sliceAuditTable";
 import { renderTelemetryPanel } from "../components/telemetryPanel";
 import { renderTournamentPanel } from "../components/tournamentPanel";
@@ -130,6 +133,7 @@ export function renderStudyInspectorView(state: AppState): string {
             <button id="btn-load-eval" type="button" class="rs-btn" ${state.evalLoading ? "disabled" : ""}>Recompute</button>
           </div>
           ${renderModelScoreComparisonSvg(ev.model_summaries)}
+          ${renderModelDeltaSummaryPanel(ev)}
           <p style="font-size:12px;color:var(--text-secondary);margin-bottom:0;">
             ${escapeHtml(ev.gate_notes.join(" "))}
           </p>
@@ -140,6 +144,7 @@ export function renderStudyInspectorView(state: AppState): string {
             <h2 class="rs-panel-title">3-Seed Stability (${escapeHtml(ev.seeds.join(", "))})</h2>
           </div>
           ${renderSeedStabilitySvg(ev.multi_seed_aggregates)}
+          ${renderSeedConcordanceSvg(ev.multi_seed_aggregates)}
           <div class="rs-table-wrap">
             <table class="rs-table">
               <thead>
@@ -237,6 +242,7 @@ export function renderStudyInspectorView(state: AppState): string {
           <h3 class="rs-panel-title">Per-Category Realized Score Breakdown (12 Domains)</h3>
         </div>
         ${renderCategoryHeatmapSvg(ev.model_summaries["calibrated_joint"], ev.model_summaries["popularity"])}
+        ${priors ? renderCategoryPriorBubbleSvg(priors) : ""}
       </div>
 
       ${renderTelemetryPanel(

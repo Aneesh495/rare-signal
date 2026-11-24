@@ -1,6 +1,7 @@
 /** Curated Dataset Checker, Corpus Browser, and Custom Prompt Pack Editor. */
 
 import { renderAliasCollisionPanel } from "../components/aliasCollisionPanel";
+import { renderCorpusOverviewStrip } from "../components/corpusOverviewStrip";
 import type { AppState } from "../state/store";
 import { escapeHtml } from "../utils/format";
 
@@ -77,6 +78,7 @@ export function renderDatasetEditorView(state: AppState): string {
 
   return `
     <section aria-label="Curated Dataset Checker and Editor">
+      ${renderCorpusOverviewStrip(state.overview)}
       <div class="rs-grid-equal">
         <div class="rs-panel">
           <div class="rs-panel-header">

@@ -8,6 +8,7 @@ import { renderTierLadderSvg } from "../charts/tierLadderSvg";
 import { renderCandidateCard } from "../components/candidateCard";
 import { renderObjectiveComparatorPanel } from "../components/objectiveComparatorPanel";
 import { renderPromptDslBuilder } from "../components/promptDslBuilder";
+import { renderRetrievalStageInspector } from "../components/retrievalStageInspector";
 import { renderTasteBreakdownPanel } from "../components/tasteBreakdownPanel";
 import type { AppState } from "../state/store";
 import { escapeHtml } from "../utils/format";
@@ -64,6 +65,7 @@ export function renderPromptLabView(state: AppState): string {
         ${cacheBadge}
       </div>
       ${astCard}
+      ${renderRetrievalStageInspector(resp)}
       ${renderTasteBreakdownPanel(resp.recommended_answer)}
       ${renderTierLadderSvg(resp.recommended_answer)}
       <div class="rs-charts-grid-two">
