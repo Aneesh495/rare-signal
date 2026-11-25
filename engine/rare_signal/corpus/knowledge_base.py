@@ -18,7 +18,9 @@ from rare_signal.corpus.curated_data import (
     load_chemistry_compounds_entities,
     load_chemistry_entities,
     load_chemistry_isotopes_minerals_entities,
+    load_chemistry_metallurgy_entities,
     load_computing_algorithms_protocols_entities,
+    load_computing_databases_compilers_entities,
     load_computing_math_extended_entities,
     load_computing_systems_standards_entities,
     load_earth_rocks_gemstones_entities,
@@ -34,6 +36,7 @@ from rare_signal.corpus.curated_data import (
     load_language_culinary_games_math_entities,
     load_linguistics_corpus_entities,
     load_linguistics_morphology_entities,
+    load_linguistics_rhetoric_prosody_entities,
     load_literature_mythology_entities,
     load_medical_anatomy_pharmacology_entities,
     load_music_arts_architecture_entities,
@@ -51,6 +54,7 @@ from rare_signal.corpus.curated_data import (
     load_wordplay_lexicon_entities,
     load_world_architecture_extended_entities,
     load_world_authors_entities,
+    load_world_rivers_lakes_extended_entities,
     load_world_authors_poets_entities,
     load_world_bridges_dams_tunnels_entities,
     load_world_capitals_regions_entities,
@@ -58,6 +62,8 @@ from rare_signal.corpus.curated_data import (
     load_world_cities_ports_entities,
     load_world_classical_symphonies_entities,
     load_world_currencies_calendars_entities,
+    load_world_diplomacy_organizations_entities,
+    load_world_festivals_dances_entities,
     load_world_folklore_creatures_entities,
     load_world_islands_peninsulas_entities,
     load_world_lakes_falls_caves_entities,
@@ -180,6 +186,12 @@ class KnowledgeBase:
         all_entities.extend(load_astronomy_galaxies_stars_entities())
         all_entities.extend(load_food_regional_breads_sauces_entities())
         all_entities.extend(load_computing_systems_standards_entities())
+        all_entities.extend(load_world_festivals_dances_entities())
+        all_entities.extend(load_chemistry_metallurgy_entities())
+        all_entities.extend(load_computing_databases_compilers_entities())
+        all_entities.extend(load_linguistics_rhetoric_prosody_entities())
+        all_entities.extend(load_world_rivers_lakes_extended_entities())
+        all_entities.extend(load_world_diplomacy_organizations_entities())
 
         exonym_map = index_exonyms_by_canonical()
         enriched: list[CanonicalEntity] = []
