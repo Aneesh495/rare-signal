@@ -1,6 +1,7 @@
 """Evaluation splits, leakage auditing, retrieval benchmarks, and rarity study reports."""
 
 from rare_signal.eval.benchmark_retrieval import RetrievalBenchmarkReport, run_retrieval_benchmark
+from rare_signal.eval.bootstrap_paired_diff import PairedBootstrapResult, run_paired_bootstrap_test
 from rare_signal.eval.adversarial_probes import (
     AdversarialProbeCase,
     AdversarialProbeReport,
@@ -57,6 +58,7 @@ __all__ = [
     "LoggedActionSample",
     "ModelCalibrationAblation",
     "ModelEvaluationSummary",
+    "PairedBootstrapResult",
     "PartitionedPrompts",
     "PoolBucketStats",
     "PopularityMissCase",
@@ -79,6 +81,7 @@ __all__ = [
     "extract_popularity_miss_cases",
     "partition_by_split",
     "run_adversarial_probes",
+    "run_paired_bootstrap_test",
     "run_rarity_evaluation",
     "run_retrieval_benchmark",
     "score_policy_responses",

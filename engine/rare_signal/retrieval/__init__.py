@@ -4,6 +4,7 @@ from rare_signal.retrieval.alias_graph import AliasEdge, AliasResolutionGraph, D
 from rare_signal.retrieval.anytime_cache import AnytimeCache, CacheStats
 from rare_signal.retrieval.bm25 import BM25Index
 from rare_signal.retrieval.bm25_bm25f_tuning import FieldedBM25TuningTrial, tune_fielded_bm25_weights
+from rare_signal.retrieval.bm25_phrase_index import PhraseMatchHit, PhraseProximityIndex
 from rare_signal.retrieval.bounded_join import BoundedJoinRetriever
 from rare_signal.retrieval.fusion import RetrievedCandidate, fuse_retrieval_stages
 from rare_signal.retrieval.inverted_attr_index import IndexIntersectionTrace, InvertedAttributeIndex
@@ -43,6 +44,8 @@ __all__ = [
     "InvertedAttributeIndex",
     "LSHDuplicateIndex",
     "NearDuplicatePair",
+    "PhraseMatchHit",
+    "PhraseProximityIndex",
     "QueryIntentProfile",
     "RerankedEntityResult",
     "RetrievalResult",
