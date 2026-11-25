@@ -18,6 +18,10 @@ from rare_signal.probabilistic.calibration import (
     compute_ece_and_brier,
     compute_ordinal_rps,
 )
+from rare_signal.probabilistic.dirichlet_smoothing import (
+    DirichletTierSmoother,
+    SmoothedTierDistribution,
+)
 from rare_signal.probabilistic.editorial_model import CalibratedJointRanker
 from rare_signal.probabilistic.editorial_taste_features import (
     EditorialTasteBreakdown,
@@ -81,6 +85,7 @@ __all__ = [
     "ComponentPredictions",
     "ConformalTierSet",
     "DecisionStump",
+    "DirichletTierSmoother",
     "EditorialListSample",
     "EditorialTasteBreakdown",
     "EmpiricalBayesRanker",
@@ -100,6 +105,7 @@ __all__ = [
     "RankedEditorialChoice",
     "SelectionBiasCorrector",
     "SelectionBiasReport",
+    "SmoothedTierDistribution",
     "SplitDataset",
     "SurvivalCompletionEstimate",
     "TrainedModelSuite",
