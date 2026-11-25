@@ -170,11 +170,29 @@ from rare_signal.corpus.curated_data.olympic_cities_stadiums_trophies import (
 from rare_signal.corpus.curated_data.world_authors_poets_playwrights import (
     load_world_authors_poets_entities,
 )
+from rare_signal.corpus.curated_data.chemistry_metallurgy_polymers_acids import (
+    load_chemistry_metallurgy_entities,
+)
+from rare_signal.corpus.curated_data.computing_databases_languages_compilers import (
+    load_computing_databases_compilers_entities,
+)
+from rare_signal.corpus.curated_data.linguistics_rhetoric_prosody_scripts import (
+    load_linguistics_rhetoric_prosody_entities,
+)
 from rare_signal.corpus.curated_data.world_classical_symphonies_operas import (
     load_world_classical_symphonies_entities,
 )
+from rare_signal.corpus.curated_data.world_diplomacy_charters_organizations import (
+    load_world_diplomacy_organizations_entities,
+)
+from rare_signal.corpus.curated_data.world_festivals_dances_heritage import (
+    load_world_festivals_dances_entities,
+)
 from rare_signal.corpus.curated_data.world_folklore_creatures_epics import (
     load_world_folklore_creatures_entities,
+)
+from rare_signal.corpus.curated_data.world_rivers_lakes_extended import (
+    load_world_rivers_lakes_extended_entities,
 )
 from rare_signal.corpus.curated_data.world_volcanoes_glaciers_tectonics import (
     load_world_volcanoes_tectonics_entities,
@@ -198,7 +216,9 @@ __all__ = [
     "load_chemistry_compounds_entities",
     "load_chemistry_entities",
     "load_chemistry_isotopes_minerals_entities",
+    "load_chemistry_metallurgy_entities",
     "load_computing_algorithms_protocols_entities",
+    "load_computing_databases_compilers_entities",
     "load_computing_math_extended_entities",
     "load_computing_systems_standards_entities",
     "load_culinary_cheeses_pastas_teas_entities",
@@ -214,6 +234,7 @@ __all__ = [
     "load_language_culinary_games_math_entities",
     "load_linguistics_corpus_entities",
     "load_linguistics_morphology_entities",
+    "load_linguistics_rhetoric_prosody_entities",
     "load_literature_mythology_entities",
     "load_medical_anatomy_pharmacology_entities",
     "load_music_arts_architecture_entities",
@@ -238,6 +259,8 @@ __all__ = [
     "load_world_cities_ports_entities",
     "load_world_classical_symphonies_entities",
     "load_world_currencies_calendars_entities",
+    "load_world_diplomacy_organizations_entities",
+    "load_world_festivals_dances_entities",
     "load_world_folklore_creatures_entities",
     "load_world_islands_peninsulas_entities",
     "load_world_lakes_falls_caves_entities",
@@ -245,6 +268,7 @@ __all__ = [
     "load_world_museums_monuments_entities",
     "load_world_mythology_extended_entities",
     "load_world_registries_entities",
+    "load_world_rivers_lakes_extended_entities",
     "load_world_rivers_mountains_islands_entities",
     "load_world_scripts_dialects_entities",
     "load_world_sports_tactics_entities",
