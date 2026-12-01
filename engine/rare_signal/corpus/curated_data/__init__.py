@@ -1,10 +1,16 @@
 """Curated factual domain registries packaged with the Rare Signal engine."""
 
+from rare_signal.corpus.curated_data.architecture_sacred_structures import (
+    load_architecture_sacred_structures_entities,
+)
 from rare_signal.corpus.curated_data.arts_humanities_extended import (
     load_arts_humanities_extended_entities,
 )
 from rare_signal.corpus.curated_data.astronomy import load_astronomy_entities
 from rare_signal.corpus.curated_data.astronomy_catalog import load_astronomy_catalog_entities
+from rare_signal.corpus.curated_data.astronomy_comets_asteroids_meteors import (
+    load_astronomy_comets_asteroids_meteors_entities,
+)
 from rare_signal.corpus.curated_data.astronomy_exoplanets_missions_probes import (
     load_astronomy_exoplanets_missions_entities,
 )
@@ -179,11 +185,29 @@ from rare_signal.corpus.curated_data.computing_databases_languages_compilers imp
 from rare_signal.corpus.curated_data.linguistics_rhetoric_prosody_scripts import (
     load_linguistics_rhetoric_prosody_entities,
 )
+from rare_signal.corpus.curated_data.earth_oceans_currents_tides_climates import (
+    load_earth_oceans_currents_tides_climates_entities,
+)
+from rare_signal.corpus.curated_data.exonyms_multilingual_extended import (
+    load_exonyms_multilingual_entities,
+)
+from rare_signal.corpus.curated_data.history_revolutions_magna_rights import (
+    load_history_revolutions_magna_rights_entities,
+)
+from rare_signal.corpus.curated_data.linguistics_loanwords_etymology_cognates import (
+    load_linguistics_loanwords_etymology_cognates_entities,
+)
+from rare_signal.corpus.curated_data.music_jazz_folk_electronic_genres import (
+    load_music_jazz_folk_electronic_entities,
+)
 from rare_signal.corpus.curated_data.world_classical_symphonies_operas import (
     load_world_classical_symphonies_entities,
 )
 from rare_signal.corpus.curated_data.world_diplomacy_charters_organizations import (
     load_world_diplomacy_organizations_entities,
+)
+from rare_signal.corpus.curated_data.world_inventions_medical_breakthroughs import (
+    load_world_inventions_medical_breakthroughs_entities,
 )
 from rare_signal.corpus.curated_data.world_festivals_dances_heritage import (
     load_world_festivals_dances_entities,
@@ -202,8 +226,10 @@ __all__ = [
     "MULTILINGUAL_EXONYMS",
     "MultilingualExonym",
     "index_exonyms_by_canonical",
+    "load_architecture_sacred_structures_entities",
     "load_arts_humanities_extended_entities",
     "load_astronomy_catalog_entities",
+    "load_astronomy_comets_asteroids_meteors_entities",
     "load_astronomy_entities",
     "load_astronomy_exoplanets_missions_entities",
     "load_astronomy_galaxies_stars_entities",
@@ -222,7 +248,9 @@ __all__ = [
     "load_computing_math_extended_entities",
     "load_computing_systems_standards_entities",
     "load_culinary_cheeses_pastas_teas_entities",
+    "load_earth_oceans_currents_tides_climates_entities",
     "load_earth_rocks_gemstones_entities",
+    "load_exonyms_multilingual_entities",
     "load_food_regional_breads_sauces_entities",
     "load_geography_entities",
     "load_geography_extended_entities",
@@ -231,14 +259,17 @@ __all__ = [
     "load_history_empires_dynasties_entities",
     "load_history_entities",
     "load_history_extended_entities",
+    "load_history_revolutions_magna_rights_entities",
     "load_language_culinary_games_math_entities",
     "load_linguistics_corpus_entities",
+    "load_linguistics_loanwords_etymology_cognates_entities",
     "load_linguistics_morphology_entities",
     "load_linguistics_rhetoric_prosody_entities",
     "load_literature_mythology_entities",
     "load_medical_anatomy_pharmacology_entities",
     "load_music_arts_architecture_entities",
     "load_music_instruments_forms_entities",
+    "load_music_jazz_folk_electronic_entities",
     "load_music_theory_entities",
     "load_nobel_fields_turing_entities",
     "load_olympic_cities_stadiums_entities",
@@ -262,6 +293,7 @@ __all__ = [
     "load_world_diplomacy_organizations_entities",
     "load_world_festivals_dances_entities",
     "load_world_folklore_creatures_entities",
+    "load_world_inventions_medical_breakthroughs_entities",
     "load_world_islands_peninsulas_entities",
     "load_world_lakes_falls_caves_entities",
     "load_world_literature_poetry_philosophers_entities",

@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from rare_signal.corpus.curated_data import (
     index_exonyms_by_canonical,
+    load_architecture_sacred_structures_entities,
     load_arts_humanities_extended_entities,
     load_astronomy_catalog_entities,
+    load_astronomy_comets_asteroids_meteors_entities,
     load_astronomy_entities,
     load_astronomy_exoplanets_missions_entities,
     load_astronomy_galaxies_stars_entities,
@@ -24,6 +26,8 @@ from rare_signal.corpus.curated_data import (
     load_computing_math_extended_entities,
     load_computing_systems_standards_entities,
     load_earth_rocks_gemstones_entities,
+    load_earth_oceans_currents_tides_climates_entities,
+    load_exonyms_multilingual_entities,
     load_food_regional_breads_sauces_entities,
     load_geography_entities,
     load_geography_extended_entities,
@@ -33,14 +37,17 @@ from rare_signal.corpus.curated_data import (
     load_history_ancient_civilizations_battles_entities,
     load_history_empires_dynasties_entities,
     load_history_extended_entities,
+    load_history_revolutions_magna_rights_entities,
     load_language_culinary_games_math_entities,
     load_linguistics_corpus_entities,
+    load_linguistics_loanwords_etymology_cognates_entities,
     load_linguistics_morphology_entities,
     load_linguistics_rhetoric_prosody_entities,
     load_literature_mythology_entities,
     load_medical_anatomy_pharmacology_entities,
     load_music_arts_architecture_entities,
     load_music_instruments_forms_entities,
+    load_music_jazz_folk_electronic_entities,
     load_music_theory_entities,
     load_nobel_fields_turing_entities,
     load_olympic_cities_stadiums_entities,
@@ -65,6 +72,7 @@ from rare_signal.corpus.curated_data import (
     load_world_diplomacy_organizations_entities,
     load_world_festivals_dances_entities,
     load_world_folklore_creatures_entities,
+    load_world_inventions_medical_breakthroughs_entities,
     load_world_islands_peninsulas_entities,
     load_world_lakes_falls_caves_entities,
     load_world_literature_poetry_philosophers_entities,
@@ -192,6 +200,14 @@ class KnowledgeBase:
         all_entities.extend(load_linguistics_rhetoric_prosody_entities())
         all_entities.extend(load_world_rivers_lakes_extended_entities())
         all_entities.extend(load_world_diplomacy_organizations_entities())
+        all_entities.extend(load_architecture_sacred_structures_entities())
+        all_entities.extend(load_astronomy_comets_asteroids_meteors_entities())
+        all_entities.extend(load_earth_oceans_currents_tides_climates_entities())
+        all_entities.extend(load_exonyms_multilingual_entities())
+        all_entities.extend(load_history_revolutions_magna_rights_entities())
+        all_entities.extend(load_linguistics_loanwords_etymology_cognates_entities())
+        all_entities.extend(load_music_jazz_folk_electronic_entities())
+        all_entities.extend(load_world_inventions_medical_breakthroughs_entities())
 
         exonym_map = index_exonyms_by_canonical()
         enriched: list[CanonicalEntity] = []
