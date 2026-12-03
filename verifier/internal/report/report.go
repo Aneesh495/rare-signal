@@ -5,6 +5,7 @@ import (
 
 	"github.com/Aneesh495/rare-signal/verifier/internal/adjudication"
 	"github.com/Aneesh495/rare-signal/verifier/internal/aliasaudit"
+	"github.com/Aneesh495/rare-signal/verifier/internal/blindseal"
 	"github.com/Aneesh495/rare-signal/verifier/internal/bundle"
 	"github.com/Aneesh495/rare-signal/verifier/internal/calibcheck"
 	"github.com/Aneesh495/rare-signal/verifier/internal/calibration"
@@ -13,6 +14,7 @@ import (
 	"github.com/Aneesh495/rare-signal/verifier/internal/cohortcheck"
 	"github.com/Aneesh495/rare-signal/verifier/internal/conformal"
 	"github.com/Aneesh495/rare-signal/verifier/internal/drift"
+	"github.com/Aneesh495/rare-signal/verifier/internal/driftchron"
 	"github.com/Aneesh495/rare-signal/verifier/internal/dslverify"
 	"github.com/Aneesh495/rare-signal/verifier/internal/entityhygiene"
 	"github.com/Aneesh495/rare-signal/verifier/internal/evindex"
@@ -23,8 +25,10 @@ import (
 	"github.com/Aneesh495/rare-signal/verifier/internal/mondrian"
 	"github.com/Aneesh495/rare-signal/verifier/internal/obsisolate"
 	"github.com/Aneesh495/rare-signal/verifier/internal/plackett"
+	"github.com/Aneesh495/rare-signal/verifier/internal/probitcheck"
 	"github.com/Aneesh495/rare-signal/verifier/internal/proofverify"
 	"github.com/Aneesh495/rare-signal/verifier/internal/replay"
+	"github.com/Aneesh495/rare-signal/verifier/internal/rrfaudit"
 	"github.com/Aneesh495/rare-signal/verifier/internal/schemaaudit"
 	"github.com/Aneesh495/rare-signal/verifier/internal/scoring"
 	"github.com/Aneesh495/rare-signal/verifier/internal/splits"
@@ -224,6 +228,30 @@ func VerifyBundleDir(bundleDir string) VerifyReport {
 		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
 	}
 	checks = append(checks, "ranked_utf8_and_alias_hygiene")
+
+	if _, code, err := probitcheck.VerifyProbabilitySimplexAndIntervals(b); err != nil {
+		checks = append(checks, "probability_simplex_and_bounds")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "probability_simplex_and_bounds")
+
+	if _, code, err := rrfaudit.VerifyCandidateUniquenessAndOrder(b); err != nil {
+		checks = append(checks, "candidate_uniqueness_and_order")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "candidate_uniqueness_and_order")
+
+	if _, code, err := driftchron.AuditLedgerChronologyAndSplits(b); err != nil {
+		checks = append(checks, "ledger_split_label_hygiene")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "ledger_split_label_hygiene")
+
+	if _, code, err := blindseal.VerifyRoundEvaluationBounds(b); err != nil {
+		checks = append(checks, "blind_round_evaluation_bounds")
+		return VerifyReport{Passed: false, FailureCode: code, FailureReason: err.Error(), ChecksExecuted: checks}
+	}
+	checks = append(checks, "blind_round_evaluation_bounds")
 
 	return VerifyReport{
 		Passed:             true,

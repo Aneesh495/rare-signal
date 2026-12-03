@@ -6,8 +6,10 @@ import { renderConstraintMatrixPanel } from "../charts/constraintMatrixSvg";
 import { renderDslAstCard } from "../charts/dslAstSvg";
 import { renderTierLadderSvg } from "../charts/tierLadderSvg";
 import { renderCandidateCard } from "../components/candidateCard";
+import { renderDslConflictBanner } from "../components/dslConflictBanner";
 import { renderObjectiveComparatorPanel } from "../components/objectiveComparatorPanel";
 import { renderPromptDslBuilder } from "../components/promptDslBuilder";
+import { renderProofCertificatePanel } from "../components/proofCertificateModal";
 import { renderRetrievalStageInspector } from "../components/retrievalStageInspector";
 import { renderTasteBreakdownPanel } from "../components/tasteBreakdownPanel";
 import type { AppState } from "../state/store";
@@ -65,6 +67,7 @@ export function renderPromptLabView(state: AppState): string {
         ${cacheBadge}
       </div>
       ${astCard}
+      ${renderProofCertificatePanel(resp)}
       ${renderRetrievalStageInspector(resp)}
       ${renderTasteBreakdownPanel(resp.recommended_answer)}
       ${renderTierLadderSvg(resp.recommended_answer)}
@@ -102,6 +105,7 @@ export function renderPromptLabView(state: AppState): string {
             <label class="rs-label" for="lab-prompt-input">Trivia Prompt or Typed DSL Expression</label>
             <input id="lab-prompt-input" class="rs-input" type="text" value="${escapeHtml(state.labPrompt)}" placeholder="e.g. Name a chemical element discovered before 1800" />
           </div>
+          ${renderDslConflictBanner(state.labPrompt)}
 
           <div class="rs-form-row">
             <div class="rs-field">

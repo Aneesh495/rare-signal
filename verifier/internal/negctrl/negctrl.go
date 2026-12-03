@@ -425,6 +425,40 @@ func RunNegativeControls(validBundleDir string) (NegativeControlsSummary, error)
 				})
 			},
 		},
+		{
+			name:         "nc19_recommended_not_in_candidates",
+			expectedCode: "RECOMMENDED_NOT_IN_CANDIDATES",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "ranked_recommendations.json"), func(v any) any {
+					root := v.(map[string]any)
+					smps := root["samples"].([]any)
+					for _, item := range smps {
+						resp := item.(map[string]any)["response"].(map[string]any)
+						rec, ok := resp["recommended_answer"].(map[string]any)
+						if ok && rec != nil {
+							rec["canonical_id"] = "ghost:not_in_candidates"
+							break
+						}
+					}
+					return root
+				})
+			},
+		},
+		{
+			name:         "nc20_empty_prompt_text",
+			expectedCode: "EMPTY_PROMPT_TEXT",
+			rehash:       true,
+			mutate: func(dir string) error {
+				return mutateJSONFile(filepath.Join(dir, "prompt_ledger.json"), func(v any) any {
+					arr := v.([]any)
+					if len(arr) > 0 {
+						arr[0].(map[string]any)["prompt_text"] = "   "
+					}
+					return arr
+				})
+			},
+		},
 	}
 
 	results := make([]NegativeControlOutcome, 0, len(specs))
