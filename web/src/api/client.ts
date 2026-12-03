@@ -208,7 +208,7 @@ export class RareSignalApiClient {
   }
 
   getEvalSummary(): Promise<EvalSummaryResponseDTO> {
-    return this.request("GET", "/api/eval/summary", undefined, { timeoutMs: 25000 });
+    return this.request("GET", "/api/eval/summary", undefined, { timeoutMs: 120000 });
   }
 
   compareObjectives(params: {
@@ -230,7 +230,7 @@ export class RareSignalApiClient {
   }
 
   runTournament(): Promise<{ standings: TournamentStandingDTO[] }> {
-    return this.request("GET", "/api/tournament", undefined, { timeoutMs: 25000 });
+    return this.request("GET", "/api/tournament", undefined, { timeoutMs: 90000 });
   }
 
   disambiguateSurface(surface: string): Promise<DisambiguationResponseDTO> {
