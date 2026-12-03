@@ -1,0 +1,52 @@
+digraph SystemArchitecture {
+  rankdir=LR;
+  graph [fontname="Helvetica", bgcolor="#0f172a", pad="0.4", nodesep="0.45", ranksep="0.7"];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#1e293b", color="#38bdf8", fontcolor="#f1f5f9"];
+  edge [fontname="Helvetica", fontsize=10, color="#94a3b8", fontcolor="#cbd5e1"];
+
+  subgraph cluster_web {
+    label="Web Workbench (TypeScript + SVG)";
+    color="#334155"; fontcolor="#38bdf8";
+    ui_challenge [label="Blind Timed\nChallenge"];
+    ui_lab [label="Prompt Lab &\nPolicy Explorer"];
+    ui_dataset [label="Dataset Checker\n& Editor"];
+    ui_adj [label="Reversible\nAdjudication"];
+    ui_study [label="Empirical Study\n& Telemetry"];
+  }
+
+  subgraph cluster_engine {
+    label="Core Engine (Python)";
+    color="#334155"; fontcolor="#4ade80";
+    api [label="HTTP JSON API\n& Middleware", color="#4ade80"];
+    dsl [label="Query DSL\nLexer / Parser / SAT", color="#4ade80"];
+    kb [label="Curated KB &\nExonym Index", color="#4ade80"];
+    ret [label="Multi-Stage Retrieval\n& Anytime Cache", color="#4ade80"];
+    prob [label="Ordinal Calibration\n& Conformal Sets", color="#4ade80"];
+    policy [label="Decision Policy\n(CVaR & Abstention)", color="#4ade80"];
+    game [label="Game Session,\nBlind & Ledger", color="#4ade80"];
+  }
+
+  subgraph cluster_verifier {
+    label="Independent Verifier (Go)";
+    color="#334155"; fontcolor="#fbbf24";
+    go_manifest [label="Manifest SHA-256\n& Path Audit", color="#fbbf24"];
+    go_logic [label="Replay, Splits,\nScoring & NegCtrl", color="#fbbf24"];
+  }
+
+  ui_challenge -> api;
+  ui_lab -> api;
+  ui_dataset -> api;
+  ui_adj -> api;
+  ui_study -> api;
+
+  api -> dsl;
+  dsl -> kb;
+  kb -> ret;
+  ret -> prob;
+  prob -> policy;
+  api -> game;
+
+  policy -> go_manifest [label="Acceptance Bundle"];
+  game -> go_manifest [label="JSONL Replay & Ledger"];
+  go_manifest -> go_logic;
+}

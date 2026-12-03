@@ -1,0 +1,18 @@
+digraph WebWorkbenchStateFlow {
+  rankdir=LR;
+  graph [fontname="Helvetica", bgcolor="#0f172a", pad="0.4", nodesep="0.45", ranksep="0.6"];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#1e293b", color="#38bdf8", fontcolor="#f1f5f9"];
+  edge [fontname="Helvetica", fontsize=10, color="#94a3b8", fontcolor="#cbd5e1"];
+
+  store [label="Reactive Store\n+ localStorage Persistence"];
+  tabs [label="5 Views & Hotkeys (1..5, ?)"];
+  guard [label="Pre-Flight DSL Conflict Guard\n(Client-Side Satisfiability)"];
+  abort [label="AbortController\nRequest Cancellation"];
+  api [label="Typed HTTP Client\n(/api/* + JSON Error Toast)"];
+  charts [label="13 SVG Charts &\nInspection Panels", color="#4ade80"];
+
+  store -> tabs;
+  tabs -> guard;
+  guard -> abort -> api -> store;
+  store -> charts;
+}

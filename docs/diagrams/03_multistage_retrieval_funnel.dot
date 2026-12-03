@@ -1,0 +1,25 @@
+digraph MultiStageRetrievalFunnel {
+  rankdir=LR;
+  graph [fontname="Helvetica", bgcolor="#0f172a", pad="0.4", nodesep="0.4", ranksep="0.6"];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#1e293b", color="#38bdf8", fontcolor="#f1f5f9"];
+  edge [fontname="Helvetica", fontsize=10, color="#94a3b8", fontcolor="#cbd5e1"];
+
+  spec [label="QueryDSLSpec +\nExpanded Exonyms"];
+  s1 [label="Stage 1: Bounded Join\n(Type & Attribute Inverted Index)"];
+  s2 [label="Stage 2: BM25 / BM25F\n& Collocation PMI Index"];
+  s3 [label="Stage 3: Char N-Gram\n& Phonetic Fuzzy"];
+  s4 [label="Stage 4: SVD Semantic\nProjection"];
+  rrf [label="Reciprocal Rank Fusion\n+ Weighted Blend", color="#a78bfa"];
+  elig [label="Deterministic Eligibility\nBonus / Penalty Gate", color="#4ade80"];
+  dedup [label="Canonical Entity Dedup\n& Top-K Candidates", color="#4ade80"];
+
+  spec -> s1;
+  spec -> s2;
+  spec -> s3;
+  spec -> s4;
+  s1 -> rrf [label="w=2.4"];
+  s2 -> rrf [label="w=1.1"];
+  s3 -> rrf [label="w=0.7"];
+  s4 -> rrf [label="w=0.9"];
+  rrf -> elig -> dedup;
+}

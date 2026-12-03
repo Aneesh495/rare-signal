@@ -1,0 +1,17 @@
+digraph GoIndependentVerifier {
+  rankdir=TB;
+  graph [fontname="Helvetica", bgcolor="#0f172a", pad="0.4", nodesep="0.45", ranksep="0.5"];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#1e293b", color="#fbbf24", fontcolor="#f1f5f9"];
+  edge [fontname="Helvetica", fontsize=10, color="#94a3b8", fontcolor="#cbd5e1"];
+
+  bun [label="Python Acceptance Bundle\n(JSON + Manifest SHA-256)"];
+  v1 [label="hashaudit + manifest\n(Path Traversal & SHA-256 Check)"];
+  v2 [label="splits + leakage + driftchron\n(Disjoint Family & Split Check)"];
+  v3 [label="canonical + aliasaudit + rrfaudit\n(Dedup & Recommended Bounds)"];
+  v4 [label="scoring + blindseal + replay\n(Independent Points & Depth Math)"];
+  v5 [label="probitcheck + calibration + conformal\n(Simplex, ECE & Epistemic Tags)"];
+  v6 [label="adjudication + obsisolate\n(RBAC Ledger & Unverified Gate)"];
+  nc [label="20 Semantic Negative Controls\n(Each Mutated Bundle Must Reject)", color="#4ade80"];
+
+  bun -> v1 -> v2 -> v3 -> v4 -> v5 -> v6 -> nc;
+}

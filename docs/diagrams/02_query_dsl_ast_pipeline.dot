@@ -1,0 +1,23 @@
+digraph QueryDSLPipeline {
+  rankdir=TB;
+  graph [fontname="Helvetica", bgcolor="#0f172a", pad="0.4", nodesep="0.4", ranksep="0.55"];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#1e293b", color="#38bdf8", fontcolor="#f1f5f9"];
+  edge [fontname="Helvetica", fontsize=10, color="#94a3b8", fontcolor="#cbd5e1"];
+
+  raw [label="Raw Prompt String\n(English / French / Spanish / DSL)"];
+  norm [label="Unicode Folding &\nDiacritic Normalization"];
+  lex [label="DSL Lexer\n(Operators, Quoted Phrases, Years)"];
+  parse [label="Weighted Grammar Parser\n(Primary + Alternative ParseCandidates)"];
+  conflict [label="Contradiction Explainer\n(Inverted Ranges, Prefix Clash, Set Clash)"];
+  compile [label="QueryDSLSpec Compiler\n(Type, Lexical, Attribute, Timeframe)"];
+  ac3 [label="Constraint SAT & Eligibility Gate\n(Evidence-For / Evidence-Against)"];
+  abstain [label="Empty Intersection ->\nAbstention / Repair Hint", color="#fb7185"];
+  eligible [label="Deterministic Eligible Pool", color="#4ade80"];
+
+  raw -> norm -> lex -> parse -> conflict;
+  conflict -> compile [label="Satisfiable"];
+  conflict -> abstain [label="Contradiction Detected"];
+  compile -> ac3;
+  ac3 -> eligible [label="pool >= 1"];
+  ac3 -> abstain [label="pool == 0"];
+}
