@@ -1,0 +1,22 @@
+digraph AdjudicationRBACLedger {
+  rankdir=LR;
+  graph [fontname="Helvetica", bgcolor="#0f172a", pad="0.4", nodesep="0.45", ranksep="0.6"];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#1e293b", color="#38bdf8", fontcolor="#f1f5f9"];
+  edge [fontname="Helvetica", fontsize=10, color="#94a3b8", fontcolor="#cbd5e1"];
+
+  rev [label="Role: Reviewer\n(Can Propose Only)"];
+  ed [label="Role: Editor\n(Can Approve, Reject, Revert)"];
+  prop [label="Event: PROPOSE\n(Appended to JSONL)"];
+  app [label="Event: APPROVE / REJECT\n(Applies Active Override)", color="#4ade80"];
+  revt [label="Event: REVERT\n(Restores Prior State)", color="#fbbf24"];
+  rej_err [label="Role Escalation Blocked\n(HTTP 403 / Verifier Fail)", color="#fb7185"];
+  ledger [label="Append-Only JSONL Audit Log\n& Active State Fold", shape=cylinder];
+
+  rev -> prop;
+  rev -> rej_err [label="Attempts Approve/Revert"];
+  ed -> app;
+  ed -> revt;
+  prop -> ledger;
+  app -> ledger;
+  revt -> ledger;
+}

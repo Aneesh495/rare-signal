@@ -1,0 +1,18 @@
+digraph ExternalObservationIsolation {
+  rankdir=LR;
+  graph [fontname="Helvetica", bgcolor="#0f172a", pad="0.4", nodesep="0.45", ranksep="0.6"];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#1e293b", color="#38bdf8", fontcolor="#f1f5f9"];
+  edge [fontname="Helvetica", fontsize=10, color="#94a3b8", fontcolor="#cbd5e1"];
+
+  synth [label="Synthetic Cohort\nResponse Telemetry"];
+  local [label="Local Offline Game\nSession Rounds"];
+  ext [label="Authorized External\nObservation Log"];
+  gate [label="Representative Gate:\nn >= 30 Non-Selective?", shape=diamond];
+  unver [label="Status: unverified\nNo Accuracy Extrapolation", color="#fbbf24"];
+  ver [label="Conditional External\nEvaluation Allowed", color="#4ade80"];
+
+  synth -> local [label="Offline Training & Eval"];
+  ext -> gate;
+  gate -> unver [label="n < 30 (Current)"];
+  gate -> ver [label="n >= 30"];
+}

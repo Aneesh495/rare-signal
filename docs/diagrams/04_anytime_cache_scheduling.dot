@@ -1,0 +1,26 @@
+digraph AnytimeCacheScheduling {
+  rankdir=TB;
+  graph [fontname="Helvetica", bgcolor="#0f172a", pad="0.4", nodesep="0.45", ranksep="0.55"];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#1e293b", color="#38bdf8", fontcolor="#f1f5f9"];
+  edge [fontname="Helvetica", fontsize=10, color="#94a3b8", fontcolor="#cbd5e1"];
+
+  req [label="PolicyRequest\n(prompt, objective, time_budget_ms)"];
+  cache [label="Bounded LRU + Byte-Capped\nAnytime Cache", shape=diamond];
+  hit [label="Return Cached Response\n(cache_hit=true)", color="#4ade80"];
+  sched [label="Anytime Budget Scheduler\nAllocate Remaining ms"];
+  fast_join [label="Execute Bounded Join\n+ Exact Trie"];
+  budget_ok [label="Remaining > Threshold?", shape=diamond];
+  full_stages [label="Execute BM25 + Collocation\n+ SVD Semantic"];
+  degrade [label="Skip Expensive Semantic Stage\nUse Available Pool", color="#fbbf24"];
+  store [label="Store Bounded Entry\n(Evict LRU if Over Cap)"];
+  resp [label="PolicyResponse\n(with elapsed_ms & provenance)"];
+
+  req -> cache;
+  cache -> hit [label="Hit"];
+  cache -> sched [label="Miss"];
+  sched -> fast_join -> budget_ok;
+  budget_ok -> full_stages [label="Yes"];
+  budget_ok -> degrade [label="Tight Budget"];
+  full_stages -> store -> resp;
+  degrade -> store;
+}
