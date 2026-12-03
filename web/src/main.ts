@@ -1,6 +1,6 @@
 /** Main Rare Signal TypeScript web application entrypoint and event orchestrator. */
 
-import { RareSignalApiClient } from "./api/client";
+import { ApiError, RareSignalApiClient } from "./api/client";
 import { renderEntityInspectorModal } from "./components/entityInspectorModal";
 import { renderKeyboardHelpModal } from "./components/keyboardHelpModal";
 import { renderNavHeader } from "./components/navHeader";
@@ -118,6 +118,9 @@ async function runRecommendation(): Promise<void> {
     store.set({ labResponse: resp, labLoading: false });
   } catch (err) {
     store.set({ labLoading: false });
+    if ((err instanceof ApiError && err.status === 499) || (err instanceof DOMException && err.name === "AbortError")) {
+      return;
+    }
     showToast("error", err instanceof Error ? err.message : "Ranking request failed");
   }
 }
@@ -562,6 +565,8 @@ function bindEvents(root: HTMLElement): void {
   });
 }
 
+let lastStructuralKey = "";
+
 function renderApp(): void {
   const root = document.getElementById("app-root");
   if (!root) return;
@@ -584,10 +589,24 @@ function renderApp(): void {
     ? `<div class="rs-toast ${st.toast.kind === "error" ? "rs-toast-error" : ""}" role="status">${escapeHtml(st.toast.text)}</div>`
     : "";
 
-  // Preserve active input focus value cleanly when timer ticks without disrupting typing
+  const structuralKey = [
+    st.activeTab,
+    st.activeRound?.round_id ?? "",
+    st.roundPromptIdx,
+    st.activeRound?.completed ? "1" : "0",
+    st.challengeBusy ? "1" : "0",
+    st.autocompleteItems.length,
+    st.toast?.text ?? "",
+    st.helpOpen ? "1" : "0",
+    st.inspectedEntity?.canonical_id ?? "",
+  ].join("|");
+
+  // Preserve active input focus cleanly only on pure 250ms timer ticks
   const activeEl = document.activeElement;
   const isTypingChallenge =
-    activeEl instanceof HTMLInputElement && activeEl.id === "challenge-answer-input";
+    activeEl instanceof HTMLInputElement &&
+    activeEl.id === "challenge-answer-input" &&
+    structuralKey === lastStructuralKey;
 
   if (isTypingChallenge) {
     const badge = qs<HTMLElement>(root, "#challenge-timer-badge");
@@ -601,6 +620,7 @@ function renderApp(): void {
     }
   }
 
+  lastStructuralKey = structuralKey;
   root.innerHTML = `
     ${renderNavHeader(st.activeTab, st.overview)}
     <main class="rs-main">${mainHtml}</main>
