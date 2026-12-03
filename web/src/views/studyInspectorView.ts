@@ -1,5 +1,6 @@
 /** Model & Empirical Study Inspector comparing baselines, 3-seed stability, topic holdouts, and miss cases. */
 
+import { renderAblationLiftSvg } from "../charts/ablationLiftSvg";
 import { renderBrierDecompSvg } from "../charts/brierDecompSvg";
 import { renderModelScoreComparisonSvg } from "../charts/calibrationSvg";
 import { renderCategoryHeatmapSvg } from "../charts/categoryHeatmapSvg";
@@ -11,6 +12,7 @@ import { renderSeedStabilitySvg } from "../charts/seedStabilitySvg";
 import { renderSlicePerformanceSvg } from "../charts/slicePerformanceSvg";
 import { renderMissCaseExplorerPanel } from "../components/missCaseExplorerPanel";
 import { renderModelDeltaSummaryPanel } from "../components/modelDeltaSummaryPanel";
+import { renderSeedAblationTable } from "../components/seedAblationTable";
 import { renderSliceAuditTable } from "../components/sliceAuditTable";
 import { renderTelemetryPanel } from "../components/telemetryPanel";
 import { renderTournamentPanel } from "../components/tournamentPanel";
@@ -211,12 +213,14 @@ export function renderStudyInspectorView(state: AppState): string {
       </div>
 
       ${renderSliceAuditTable(ev)}
+      ${renderSeedAblationTable(ev)}
 
       <div class="rs-panel">
         <div class="rs-panel-header">
           <h3 class="rs-panel-title">Calibration Error &amp; Ordinal RPS Diagnostics</h3>
         </div>
         ${renderCalibrationSummarySvg(ev.model_summaries)}
+        ${renderAblationLiftSvg(ev.model_summaries)}
         ${renderSlicePerformanceSvg(ev.model_summaries["calibrated_joint"], ev.model_summaries["popularity"], ev.model_summaries["raw_frequency"])}
         <div class="rs-charts-grid-two">
           ${renderBrierDecompSvg(ev)}

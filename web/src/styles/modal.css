@@ -1,0 +1,124 @@
+/* Pre-flight DSL conflict banner, proof certificate cards, and paired seed ablation tables. */
+
+.rs-conflict-banner {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  background: rgba(251, 113, 133, 0.08);
+}
+
+.rs-conflict-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fda4af;
+  margin-bottom: 8px;
+}
+
+.rs-conflict-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.55);
+  margin-top: 6px;
+}
+
+.rs-conflict-warning {
+  border-left: 3px solid #fbbf24;
+}
+
+.rs-conflict-error {
+  border-left: 3px solid #fb7185;
+}
+
+.rs-conflict-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+}
+
+.rs-conflict-hint {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.rs-cert-card {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  background: rgba(15, 23, 42, 0.55);
+}
+
+.rs-cert-unknown {
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.rs-cert-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.rs-cert-cid {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+.rs-cert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.rs-cert-metric {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rs-cert-metric span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.rs-cert-aliases {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.rs-cert-evidence-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rs-cert-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.rs-delta-pos {
+  color: #4ade80;
+}
+
+.rs-delta-neg {
+  color: #fb7185;
+}
