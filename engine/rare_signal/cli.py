@@ -40,9 +40,13 @@ from rare_signal.probabilistic import fit_model_suite_for_seed
 
 def _load_or_build_corpus(config: EngineConfig) -> tuple[KnowledgeBase, list]:
     if config.db_path.exists():
-        ents = load_entities_from_sqlite(config.db_path)
-        prompts = load_prompts_from_sqlite(config.db_path)
-        return KnowledgeBase(ents), prompts
+        try:
+            ents = load_entities_from_sqlite(config.db_path)
+            prompts = load_prompts_from_sqlite(config.db_path)
+            if ents and prompts:
+                return KnowledgeBase(ents), prompts
+        except Exception:
+            pass
     kb = KnowledgeBase.build_curated()
     prompts = build_annotated_prompt_pack(kb, profile=config.profile)
     save_corpus_atomic(
