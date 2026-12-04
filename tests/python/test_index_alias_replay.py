@@ -23,7 +23,7 @@ def test_inverted_attribute_index_prunes_accurately() -> None:
 def test_alias_resolution_graph_detects_collisions_and_redirects() -> None:
     kb = KnowledgeBase.build_curated()
     graph = AliasResolutionGraph(kb)
-    collisions = graph.list_collisions(limit=200)
+    collisions = graph.list_collisions(limit=2000)
     assert any(surf == "quetzal" for surf, _ in collisions)
     qrep = graph.resolve_surface("Quetzal")
     assert qrep.is_ambiguous

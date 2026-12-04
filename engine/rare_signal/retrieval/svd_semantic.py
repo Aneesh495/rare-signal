@@ -58,15 +58,45 @@ class SVDSemanticIndex:
 
         k = min(dims, mat.shape[0], mat.shape[1])
         if k >= 1 and n_docs > 0 and len(vocab) > 0:
-            u, s, vt = np.linalg.svd(mat, full_matrices=False)
-            self._vt_k = vt[:k, :]  # (k, n_terms)
-            doc_emb = u[:, :k] * s[:k]  # (n_docs, k)
+            if min(mat.shape) <= 256:
+                try:
+                    u, s, vt = np.linalg.svd(mat, full_matrices=False)
+                    self._vt_k = vt[:k, :]
+                    doc_emb = u[:, :k] * s[:k]
+                except np.linalg.LinAlgError:
+                    doc_emb, self._vt_k = self._randomized_svd(mat, k)
+            else:
+                doc_emb, self._vt_k = self._randomized_svd(mat, k)
             norms = np.linalg.norm(doc_emb, axis=1, keepdims=True)
             norms[norms == 0.0] = 1.0
             self._doc_emb = doc_emb / norms
         else:
             self._vt_k = np.zeros((1, n_terms), dtype=np.float64)
             self._doc_emb = np.zeros((max(1, n_docs), 1), dtype=np.float64)
+
+    @staticmethod
+    def _randomized_svd(mat: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
+        """Deterministic Halko-Martinsson-Tropp truncated SVD using symmetric PSD eigh."""
+        rng = np.random.default_rng(1337)
+        oversample = min(mat.shape[1], k + 16)
+        omega = rng.standard_normal((mat.shape[1], oversample))
+        y = mat @ omega
+        for _ in range(2):
+            q_tmp, _ = np.linalg.qr(mat.T @ y, mode="reduced")
+            y = mat @ q_tmp
+        q, _ = np.linalg.qr(y, mode="reduced")
+        b = q.T @ mat  # (oversample, n_terms)
+        gram = b @ b.T  # tiny symmetric PSD matrix
+        eigvals, eigvecs = np.linalg.eigh(gram)
+        order = np.argsort(eigvals)[::-1][:k]
+        top_vals = np.maximum(0.0, eigvals[order])
+        s = np.sqrt(top_vals)
+        u_b = eigvecs[:, order]
+        u = q @ u_b
+        safe_s = np.where(s > 1e-12, s, 1.0)
+        vt = (u_b.T @ b) / safe_s[:, None]
+        vt[s <= 1e-12] = 0.0
+        return u * s, vt
 
     def query(self, query_text: str, *, top_k: int = 80) -> list[tuple[str, float]]:
         """Project query_text into SVD space and return top cosine similarities."""
