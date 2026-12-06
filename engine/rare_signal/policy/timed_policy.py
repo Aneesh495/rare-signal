@@ -47,6 +47,12 @@ class RareSignalPolicyEngine:
         self.collision_surfaces = {
             r.normalized_surface for r in kb.collision_index.all_collisions()
         }
+        name_to_cids: dict[str, set[str]] = {}
+        for ent in kb.entities:
+            name_to_cids.setdefault(ent.normalized_name, set()).add(ent.canonical_id)
+        self._homonym_display_names = {
+            norm for norm, cids in name_to_cids.items() if len(cids) > 1
+        }
 
     def _predict_components(
         self,
@@ -159,19 +165,31 @@ class RareSignalPolicyEngine:
                 rules=self.config.scoring,
             )
 
-            is_homonym = surface_counts.get(cand.entity.normalized_name, 0) > 1
+            is_homonym = (
+                surface_counts.get(cand.entity.normalized_name, 0) > 1
+                or cand.entity.normalized_name in self._homonym_display_names
+            )
             exact_str = (
                 f"{cand.entity.display_name} ({cand.entity.entity_type.replace('_', ' ')})"
                 if is_homonym
                 else cand.entity.display_name
             )
 
+            seen_alias_ci: set[str] = set()
+            deduped_aliases: list[str] = []
+            for a in cand.entity.aliases:
+                surf = a.surface.strip()
+                ci = surf.casefold()
+                if surf and ci not in seen_alias_ci:
+                    seen_alias_ci.add(ci)
+                    deduped_aliases.append(surf)
+
             estimates.append(
                 CandidateProbabilityEstimate(
                     canonical_id=cand.entity.canonical_id,
                     exact_answer_string=exact_str,
                     matched_surface=cand.matched_surface,
-                    aliases=tuple(a.surface for a in cand.entity.aliases),
+                    aliases=tuple(deduped_aliases),
                     p_accepted=p_acc,
                     p_accepted_ci=p_acc_ci,
                     p_tier_given_accepted=p_tier,
