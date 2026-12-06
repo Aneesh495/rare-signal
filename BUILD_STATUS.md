@@ -10,8 +10,8 @@ Current status: Complete end-to-end build, full-profile empirical study, indepen
 
 ## Gate Status
 - Corpus >= 1,000 annotated prompts across >= 8 categories: PASSED (1,278 prompts across 13 categories, 2,823 canonical entities, 0 cross-split family leaks).
-- Multi-stage retrieval & anytime cache benchmarks (`PROFILE=full`): PASSED (140 prompts: Recall@5 = 0.9889, Recall@20 = 0.9938, MRR = 0.9917, cached p50 = 0.008 ms).
-- 3-seed probabilistic ranking & calibration evaluation (`PROFILE=full`): PASSED (`calibrated_joint`: 93.75 realized pts, Top@3 = 0.970, ECE = 0.0117, Ordinal RPS = 0.0715 vs `popularity`: 83.73 realized pts, ECE = 0.2557).
+- Multi-stage retrieval & anytime cache benchmarks (`PROFILE=full`): PASSED (140 prompts: Recall@5 = 0.9921, Recall@20 = 0.9938, MRR = 0.9917, cached p50 = 0.004 ms).
+- 3-seed probabilistic ranking & calibration evaluation (`PROFILE=full`): PASSED (`calibrated_joint`: 93.67 realized pts, Top@3 = 0.976, ECE = 0.0118, Ordinal RPS = 0.0715 vs `popularity`: 83.73 realized pts, ECE = 0.2557).
 - Independent Go verifier & semantic negative controls: PASSED (20/20 negative controls rejected with exact expected failure codes).
 - Real-browser Playwright verification (`1280x800` desktop & `390x844` mobile): PASSED (zero uncaught errors, zero horizontal overflow, verified captures saved in `artifacts/captures/`).
 - Official external Krillion accuracy: unverified (no representative public ground truth corpus >= 30; external observation store remains strictly isolated from local game data).

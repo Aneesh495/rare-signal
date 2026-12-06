@@ -34,11 +34,11 @@
 
 ## 3. Retrieval Benchmark Summary
 - Prompts benchmarked: 140
-- Recall@5: 0.9889
+- Recall@5: 0.9921
 - Recall@20: 0.9938
 - Mean Reciprocal Rank (MRR): 0.9917
-- Uncached latency p50 / p95: 3.84 ms / 7.03 ms
-- Cached latency p50 / p95: 0.008 ms / 0.014 ms (speedup 471.28x)
+- Uncached latency p50 / p95: 3.20 ms / 5.31 ms
+- Cached latency p50 / p95: 0.004 ms / 0.007 ms (speedup 795.08x)
 - Tight-budget (1 ms) anytime Recall@20: 0.9838
 
 ## 4. Inter-Annotator Agreement and Editorial Uncertainty
@@ -52,20 +52,20 @@
 ## 5. Model Comparison on Untouched Holdout and Test Splits
 | Model | Mean Realized Pts | Mean Expected Pts | Validity Precision | Top Recall@1 | Top Recall@3 | Top Recall@5 | Acceptance ECE | Brier | Ordinal RPS | 90% CI Cov | Unknown Acc |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| raw_frequency | 92.70 | 53.33 | 0.976 | 0.747 | 0.922 | 0.937 | 0.2308 | 0.0833 | 0.1383 | 0.000 | 0.988 |
+| raw_frequency | 92.70 | 53.33 | 0.976 | 0.747 | 0.919 | 0.937 | 0.2308 | 0.0833 | 0.1383 | 0.000 | 0.988 |
 | popularity | 83.73 | 57.09 | 0.885 | 0.696 | 0.868 | 0.885 | 0.2557 | 0.0923 | 0.0928 | 0.000 | 0.902 |
 | valid_first | 41.19 | 52.36 | 0.985 | 0.238 | 0.506 | 0.648 | 0.0526 | 0.0141 | 0.2570 | 0.000 | 1.000 |
 | curated_heuristics | 94.28 | 64.96 | 0.985 | 0.819 | 0.961 | 0.988 | 0.0443 | 0.0143 | 0.0983 | 0.000 | 1.000 |
-| eb_hierarchical | 90.03 | 68.19 | 0.994 | 0.705 | 0.922 | 0.961 | 0.0796 | 0.0203 | 0.1021 | 0.000 | 1.000 |
-| ordinal_hierarchical | 93.52 | 75.09 | 0.976 | 0.816 | 0.970 | 0.988 | 0.0122 | 0.0124 | 0.0703 | 0.000 | 1.000 |
-| calibrated_joint | 93.75 | 76.25 | 0.976 | 0.825 | 0.970 | 0.994 | 0.0117 | 0.0124 | 0.0715 | 0.000 | 1.000 |
+| eb_hierarchical | 89.95 | 68.19 | 0.994 | 0.702 | 0.913 | 0.958 | 0.0799 | 0.0203 | 0.1021 | 0.000 | 1.000 |
+| ordinal_hierarchical | 93.52 | 75.17 | 0.976 | 0.816 | 0.970 | 0.988 | 0.0122 | 0.0124 | 0.0702 | 0.000 | 1.000 |
+| calibrated_joint | 93.67 | 76.32 | 0.976 | 0.822 | 0.976 | 0.994 | 0.0118 | 0.0124 | 0.0715 | 0.000 | 1.000 |
 
 ## 6. Three-Seed Stability (Seeds 101, 202, 303)
 | Learned Model | Realized Score (Mean +/- SD) | Top Recall@3 (Mean +/- SD) | Mean ECE | Mean Ordinal RPS |
 |---|---|---|---|---|
-| eb_hierarchical | 89.93 +/- 0.095 | 0.9197 +/- 0.0014 | 0.0797 | 0.1021 |
-| ordinal_hierarchical | 93.52 +/- 0.000 | 0.9699 +/- 0.0000 | 0.0122 | 0.0703 |
-| calibrated_joint | 93.55 +/- 0.141 | 0.9719 +/- 0.0014 | 0.0117 | 0.0715 |
+| eb_hierarchical | 89.93 +/- 0.217 | 0.9157 +/- 0.0024 | 0.0799 | 0.1021 |
+| ordinal_hierarchical | 93.52 +/- 0.000 | 0.9699 +/- 0.0000 | 0.0122 | 0.0702 |
+| calibrated_joint | 93.47 +/- 0.141 | 0.9759 +/- 0.0000 | 0.0118 | 0.0716 |
 
 ## 7. Zero-Shot Topic Holdout Transfer (Astronomy & Space, Food & Culinary)
 | Model | Holdout Realized Pts | Holdout Validity Precision | Holdout Top Recall@3 | Holdout ECE |
