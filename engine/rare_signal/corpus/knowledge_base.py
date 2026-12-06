@@ -209,13 +209,40 @@ class KnowledgeBase:
         all_entities.extend(load_music_jazz_folk_electronic_entities())
         all_entities.extend(load_world_inventions_medical_breakthroughs_entities())
 
-        # Merge duplicate (normalized_name, entity_type) records across overlapping domain modules
+        # Merge duplicate (normalized_name, entity_type) records and deduplicate per-entity aliases
         deduped_by_key: dict[tuple[str, str], CanonicalEntity] = {}
         ordered_keys: list[tuple[str, str]] = []
         for ent in all_entities:
             key = (ent.normalized_name, ent.entity_type.casefold())
             existing = deduped_by_key.get(key)
             if existing is None:
+                seen_surf: set[str] = set()
+                uniq_aliases: list[AliasRecord] = []
+                for al in ent.aliases:
+                    sk = al.surface.strip().casefold()
+                    if sk and sk not in seen_surf:
+                        seen_surf.add(sk)
+                        uniq_aliases.append(al)
+                if len(uniq_aliases) != len(ent.aliases):
+                    ent = CanonicalEntity(
+                        canonical_id=ent.canonical_id,
+                        display_name=ent.display_name,
+                        normalized_name=ent.normalized_name,
+                        entity_type=ent.entity_type,
+                        categories=ent.categories,
+                        aliases=tuple(uniq_aliases),
+                        attributes=ent.attributes,
+                        corpus_frequency_pmw=ent.corpus_frequency_pmw,
+                        contextual_familiarity=ent.contextual_familiarity,
+                        editorial_memorability=ent.editorial_memorability,
+                        type_rarity=ent.type_rarity,
+                        source_ref=ent.source_ref,
+                        source_license=ent.source_license,
+                        revision_id=ent.revision_id,
+                        first_attested_year=ent.first_attested_year,
+                        last_attested_year=ent.last_attested_year,
+                        language=ent.language,
+                    )
                 deduped_by_key[key] = ent
                 ordered_keys.append(key)
             else:
@@ -224,10 +251,13 @@ class KnowledgeBase:
                     merged_attrs.setdefault(ak, av)
                 merged_cats = tuple(dict.fromkeys([*existing.categories, *ent.categories]))
                 seen_norm = {a.normalized for a in existing.aliases}
+                seen_surf = {a.surface.strip().casefold() for a in existing.aliases}
                 merged_aliases = list(existing.aliases)
                 for al in ent.aliases:
-                    if al.normalized and al.normalized not in seen_norm:
+                    sk = al.surface.strip().casefold()
+                    if al.normalized and al.normalized not in seen_norm and sk not in seen_surf:
                         seen_norm.add(al.normalized)
+                        seen_surf.add(sk)
                         merged_aliases.append(al)
                 deduped_by_key[key] = CanonicalEntity(
                     canonical_id=existing.canonical_id,
