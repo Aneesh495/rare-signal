@@ -209,9 +209,50 @@ class KnowledgeBase:
         all_entities.extend(load_music_jazz_folk_electronic_entities())
         all_entities.extend(load_world_inventions_medical_breakthroughs_entities())
 
+        # Merge duplicate (normalized_name, entity_type) records across overlapping domain modules
+        deduped_by_key: dict[tuple[str, str], CanonicalEntity] = {}
+        ordered_keys: list[tuple[str, str]] = []
+        for ent in all_entities:
+            key = (ent.normalized_name, ent.entity_type.casefold())
+            existing = deduped_by_key.get(key)
+            if existing is None:
+                deduped_by_key[key] = ent
+                ordered_keys.append(key)
+            else:
+                merged_attrs = dict(existing.attributes)
+                for ak, av in ent.attributes.items():
+                    merged_attrs.setdefault(ak, av)
+                merged_cats = tuple(dict.fromkeys([*existing.categories, *ent.categories]))
+                seen_norm = {a.normalized for a in existing.aliases}
+                merged_aliases = list(existing.aliases)
+                for al in ent.aliases:
+                    if al.normalized and al.normalized not in seen_norm:
+                        seen_norm.add(al.normalized)
+                        merged_aliases.append(al)
+                deduped_by_key[key] = CanonicalEntity(
+                    canonical_id=existing.canonical_id,
+                    display_name=existing.display_name,
+                    normalized_name=existing.normalized_name,
+                    entity_type=existing.entity_type,
+                    categories=merged_cats,
+                    aliases=tuple(merged_aliases),
+                    attributes=merged_attrs,
+                    corpus_frequency_pmw=existing.corpus_frequency_pmw,
+                    contextual_familiarity=existing.contextual_familiarity,
+                    editorial_memorability=existing.editorial_memorability,
+                    type_rarity=existing.type_rarity,
+                    source_ref=existing.source_ref,
+                    source_license=existing.source_license,
+                    revision_id=existing.revision_id,
+                    first_attested_year=existing.first_attested_year,
+                    last_attested_year=existing.last_attested_year,
+                    language=existing.language,
+                )
+
         exonym_map = index_exonyms_by_canonical()
         enriched: list[CanonicalEntity] = []
-        for ent in all_entities:
+        for key in ordered_keys:
+            ent = deduped_by_key[key]
             extra = exonym_map.get(ent.canonical_id, [])
             if extra:
                 existing_norm = {a.normalized for a in ent.aliases}
