@@ -98,8 +98,22 @@ def test_api_routes_end_to_end() -> None:
     assert ent["entity"]["display_name"] == "Burundi"
 
 
-def test_cli_demo_and_check_prose(tmp_path: Path) -> None:
+def test_cli_doctor_reports_every_missing_tool(monkeypatch, capsys) -> None:
+    import rare_signal.cli as cli
+
+    present = {"go", "dot"}
+    monkeypatch.setattr(cli.shutil, "which", lambda t: f"/bin/{t}" if t in present else None)
+    assert cli_main(["doctor"]) == 1
+    out = capsys.readouterr()
+    for tool in ("tsc", "bun", "git"):
+        assert f"Tool {tool}: MISSING" in out.out
+    assert "Missing tools: tsc, bun, git" in out.err
+
+    monkeypatch.setattr(cli.shutil, "which", lambda t: f"/bin/{t}")
     assert cli_main(["doctor"]) == 0
+
+
+def test_cli_demo_and_check_prose(tmp_path: Path) -> None:
     assert cli_main(["demo", "--out", str(tmp_path / "demo")]) == 0
     assert (tmp_path / "demo" / "demo_output.json").exists()
     assert cli_main(["check-prose"]) == 0
