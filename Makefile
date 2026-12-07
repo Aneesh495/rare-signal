@@ -1,4 +1,3 @@
-SHELL := /bin/zsh
 PYTHON ?= python3
 BUN ?= bun
 TSC ?= tsc
