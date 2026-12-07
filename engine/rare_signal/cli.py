@@ -59,17 +59,24 @@ def _load_or_build_corpus(config: EngineConfig) -> tuple[KnowledgeBase, list]:
     return kb, prompts
 
 
+DOCTOR_TOOLS = ("go", "tsc", "bun", "dot", "git")
+
+
 def cmd_doctor(config: EngineConfig) -> int:
     usage = shutil.disk_usage(config.repo_root)
     print(f"Python: {sys.version.split()[0]}")
     print(f"Repo root: {config.repo_root}")
     print(f"Disk free bytes: {usage.free:,}")
     print(f"Configured max project cap bytes: {config.budget.max_project_bytes:,}")
-    for tool in ("go", "tsc", "bun", "dot", "git"):
+    missing = []
+    for tool in DOCTOR_TOOLS:
         path = shutil.which(tool)
         print(f"Tool {tool}: {path or 'MISSING'}")
         if path is None:
-            return 1
+            missing.append(tool)
+    if missing:
+        print("Missing tools: " + ", ".join(missing), file=sys.stderr)
+        return 1
     return 0
 
 
