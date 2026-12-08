@@ -56,7 +56,7 @@ verify: build
 	@./verifier/bin/raresignal-verify negative-controls --bundle artifacts/acceptance --out artifacts/verify/negative_controls.json
 
 docs:
-	@for f in docs/diagrams/*.dot; do $(DOT) -Tsvg "$$f" -o "$${f%.dot}.svg"; done
+	@set -e; for f in docs/diagrams/*.dot; do $(DOT) -Tsvg "$$f" -o "$${f%.dot}.svg"; done
 	@PYTHONPATH=$(PYTHONPATH) $(PYTHON) -m rare_signal.cli check-prose
 
 check-prose:
