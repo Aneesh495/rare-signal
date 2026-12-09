@@ -72,5 +72,12 @@ class EngineConfig:
         repo_root: Path | None = None,
         profile: ProfileName = "fast",
     ) -> EngineConfig:
-        root = repo_root or Path(__file__).resolve().parents[2]
+        if repo_root is None:
+            module_dir = Path(__file__).resolve().parent
+            source_root = module_dir.parents[1]
+            if module_dir.parent.name == "engine" and (source_root / "pyproject.toml").is_file():
+                repo_root = source_root
+            else:
+                repo_root = Path.cwd()
+        root = repo_root
         return cls(repo_root=root, profile=profile)
