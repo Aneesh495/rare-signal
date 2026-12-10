@@ -1,0 +1,33 @@
+name: Rare Signal Go verifier
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: verifier
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: verifier/go.mod
+          cache: false
+      - run: go test ./...
+      - name: Reject extra verifier arguments before writing a report
+        shell: bash
+        run: |
+          go build -o "$RUNNER_TEMP/raresignal-verify" ./cmd/raresignal-verify
+          status=0
+          "$RUNNER_TEMP/raresignal-verify" verify-bundle --out "$RUNNER_TEMP/report.json" extras >"$RUNNER_TEMP/verifier.log" 2>&1 || status=$?
+          test "$status" -eq 2
+          grep -F 'unexpected argument' "$RUNNER_TEMP/verifier.log"
+          test ! -e "$RUNNER_TEMP/report.json"
