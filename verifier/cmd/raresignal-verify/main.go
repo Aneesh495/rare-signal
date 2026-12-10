@@ -32,6 +32,10 @@ func main() {
 	bundleDir := fs.String("bundle", "artifacts/acceptance", "Path to evidence bundle directory")
 	outFile := fs.String("out", "", "Optional output JSON path")
 	_ = fs.Parse(os.Args[2:])
+	if fs.NArg() > 0 {
+		fmt.Fprintf(os.Stderr, "%s: unexpected argument %q\n", cmd, fs.Arg(0))
+		os.Exit(2)
+	}
 
 	switch cmd {
 	case "verify-bundle":
