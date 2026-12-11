@@ -113,14 +113,17 @@ class RetrievalScheduler:
             budget_exhausted = True
 
         # Stage 4: Character n-gram surface fallback when prompt contains short hints or few hits
-        if remaining_ms() > 3.0 and (
-            not stage_outputs.get("bounded_join") or len(stage_outputs.get("bm25", ())) < 5
-        ):
-            s4 = time.perf_counter()
-            ngram_hits = self.ngram.query(spec.raw_prompt, top_k=30)
-            stage_outputs["char_ngram"] = [(cid, sim) for cid, _, sim in ngram_hits]
-            stage_timings["char_ngram"] = round((time.perf_counter() - s4) * 1000.0, 3)
-            stages_run.append("char_ngram")
+        needs_ngram = not stage_outputs.get("bounded_join") or len(stage_outputs.get("bm25", ())) < 5
+        if needs_ngram:
+            if remaining_ms() > 3.0:
+                s4 = time.perf_counter()
+                ngram_hits = self.ngram.query(spec.raw_prompt, top_k=30)
+                stage_outputs["char_ngram"] = [(cid, sim) for cid, _, sim in ngram_hits]
+                stage_timings["char_ngram"] = round((time.perf_counter() - s4) * 1000.0, 3)
+                stages_run.append("char_ngram")
+            else:
+                # A later, less constrained request should retry the missing stage.
+                budget_exhausted = True
 
         fused = tuple(
             fuse_retrieval_stages(
