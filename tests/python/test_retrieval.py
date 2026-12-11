@@ -56,3 +56,31 @@ def test_autocomplete_and_tight_budget_truncation() -> None:
     tight = scheduler.retrieve(comp.spec, time_budget_ms=0.01, use_cache=False)
     assert "bounded_join" in tight.stages_executed
     assert tight.budget_exhausted is True
+
+
+def test_budget_skipped_fallback_does_not_enter_shared_cache(monkeypatch) -> None:
+    import rare_signal.retrieval.scheduler as scheduler_module
+
+    scheduler = RetrievalScheduler(KnowledgeBase.build_curated())
+    spec = DSLCompiler().compile("Name a landlocked country in Europe ending in a").spec
+    clock = [0.0]
+    monkeypatch.setattr(scheduler_module.time, "perf_counter", lambda: clock[0])
+    monkeypatch.setattr(scheduler.bm25, "query", lambda *args, **kwargs: [])
+    original_svd = scheduler.svd.query
+
+    def slower_svd(*args, **kwargs):
+        result = original_svd(*args, **kwargs)
+        clock[0] += 0.060
+        return result
+
+    monkeypatch.setattr(scheduler.svd, "query", slower_svd)
+    partial = scheduler.retrieve(spec, time_budget_ms=50)
+    assert partial.stages_executed == ("bounded_join", "bm25", "svd_semantic")
+    assert partial.budget_exhausted
+    assert not partial.cache_hit
+
+    complete = scheduler.retrieve(spec, time_budget_ms=250)
+    assert "char_ngram" in complete.stages_executed
+    assert not complete.cache_hit
+    assert not complete.budget_exhausted
+    assert scheduler.retrieve(spec, time_budget_ms=250).cache_hit
