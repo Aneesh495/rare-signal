@@ -57,3 +57,20 @@ def test_compile_timeframe_and_ambiguity_notes() -> None:
 
     assert soundex_word("Reykjavik") == soundex_word("Reykyavik")
     assert phonetic_key("Phoenix") == phonetic_key("Fenix")
+
+
+def test_structured_time_bounds_intersect_independently_of_order() -> None:
+    compiler = DSLCompiler()
+    constraints = (
+        "year_before=1900 year_before=2000 year_after=1850 year_after=1800",
+        "year_after=1800 year_after=1850 year_before=2000 year_before=1900",
+    )
+    for prompt in constraints:
+        result = compiler.compile(f"type:river {prompt}")
+        assert result.is_valid
+        assert (result.spec.timeframe_start, result.spec.timeframe_end) == (1850, 1900)
+
+    impossible = compiler.compile(
+        "type:river year_before=1800 year_before=2000 year_after=1850"
+    )
+    assert not impossible.is_valid
