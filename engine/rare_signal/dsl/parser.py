@@ -77,10 +77,12 @@ class DSLParser:
             elif field == "lang":
                 language = raw_val.lower()
             elif field == "year_before":
-                tf_end = int(raw_val)
+                year = int(raw_val)
+                tf_end = year if tf_end is None else min(tf_end, year)
                 tf_phrase = f"before {raw_val}"
             elif field == "year_after":
-                tf_start = int(raw_val)
+                year = int(raw_val)
+                tf_start = year if tf_start is None else max(tf_start, year)
                 tf_phrase = f"after {raw_val}"
             else:
                 op_norm = {
