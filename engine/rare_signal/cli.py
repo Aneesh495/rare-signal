@@ -102,12 +102,12 @@ def cmd_build_corpus(config: EngineConfig) -> int:
     return 0
 
 
-def cmd_benchmark_retrieval(config: EngineConfig) -> int:
+def cmd_benchmark_retrieval(config: EngineConfig, output: Path | None = None) -> int:
     kb, prompts = _load_or_build_corpus(config)
     parts = partition_by_split(prompts)
     limit = 60 if config.profile == "fast" else 140
     report = run_retrieval_benchmark(kb, parts.test, limit=limit)
-    out_dir = config.artifacts_dir / "bench"
+    out_dir = output if output is not None else config.artifacts_dir / "bench"
     out_dir.mkdir(parents=True, exist_ok=True)
     out_file = out_dir / "retrieval_bench.json"
     out_file.write_text(json.dumps(report.to_dict(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -120,7 +120,7 @@ def cmd_benchmark_retrieval(config: EngineConfig) -> int:
     return 0
 
 
-def cmd_evaluate_rarity(config: EngineConfig) -> int:
+def cmd_evaluate_rarity(config: EngineConfig, output: Path | None = None) -> int:
     kb, prompts = _load_or_build_corpus(config)
     corp_report = validate_corpus(kb, prompts)
     parts = partition_by_split(prompts)
@@ -131,14 +131,15 @@ def cmd_evaluate_rarity(config: EngineConfig) -> int:
         config,
         eval_limit=80 if config.profile == "fast" else None,
     )
-    out_dir = config.artifacts_dir / "bench"
+    out_dir = output if output is not None else config.artifacts_dir / "bench"
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "rarity_eval.json").write_text(
         json.dumps(rarity_report.to_dict(), indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
+    study_dir = output if output is not None else config.repo_root / "docs" / "study"
     write_study_report(
-        config.repo_root / "docs" / "study" / "rarity_editorial_study.md",
+        study_dir / "rarity_editorial_study.md",
         kb,
         corp_report,
         ret_report,
@@ -337,7 +338,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p_bench = sub.add_parser("bench")
     p_bench.add_argument("--profile", choices=("fast", "full"), default="fast")
-    p_bench.add_argument("--out", default="artifacts/bench")
+    p_bench.add_argument("--out", type=Path, help="write both reports and the study to this directory")
 
     p_acc = sub.add_parser("acceptance")
     p_acc.add_argument("--profile", choices=("fast", "full"), default="fast")
@@ -368,8 +369,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "demo":
         return cmd_demo(config, Path(args.out))
     if args.command == "bench":
-        rc = cmd_benchmark_retrieval(config)
-        return rc if rc != 0 else cmd_evaluate_rarity(config)
+        rc = cmd_benchmark_retrieval(config, args.out)
+        return rc if rc != 0 else cmd_evaluate_rarity(config, args.out)
     if args.command == "acceptance":
         return cmd_acceptance(config, Path(args.out))
     if args.command == "release":
