@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import json
 import time
 
 from rare_signal.corpus.knowledge_base import KnowledgeBase
@@ -54,7 +55,10 @@ class RetrievalScheduler:
 
     @staticmethod
     def _cache_key(spec: QueryDSLSpec, max_candidates: int) -> str:
-        raw = f"{spec.raw_prompt}|{spec.grammar_rule_id}|{max_candidates}".encode("utf-8")
+        # Edited DSL can change eligibility without changing the displayed prompt.
+        raw = json.dumps(
+            [spec.to_dict(), max_candidates], sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
         return hashlib.sha256(raw).hexdigest()
 
     def retrieve(
@@ -66,8 +70,8 @@ class RetrievalScheduler:
         use_cache: bool = True,
     ) -> RetrievalResult:
         t0 = time.perf_counter()
-        key = self._cache_key(spec, max_candidates)
-        if use_cache:
+        key = self._cache_key(spec, max_candidates) if use_cache else None
+        if key is not None:
             cached = self.cache.get(key, self.revision_id)
             if cached is not None:
                 elapsed = round((time.perf_counter() - t0) * 1000.0, 3)
@@ -134,7 +138,7 @@ class RetrievalScheduler:
                 top_k=max_candidates,
             )
         )
-        if use_cache and not budget_exhausted:
+        if key is not None and not budget_exhausted:
             self.cache.put(key, fused, self.revision_id)
 
         total_ms = round((time.perf_counter() - t0) * 1000.0, 3)
