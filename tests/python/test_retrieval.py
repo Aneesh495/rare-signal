@@ -84,3 +84,21 @@ def test_budget_skipped_fallback_does_not_enter_shared_cache(monkeypatch) -> Non
     assert not complete.cache_hit
     assert not complete.budget_exhausted
     assert scheduler.retrieve(spec, time_budget_ms=250).cache_hit
+
+
+def test_cache_distinguishes_edited_constraints_for_same_prompt() -> None:
+    from dataclasses import replace
+
+    scheduler = RetrievalScheduler(KnowledgeBase.build_curated())
+    spec = DSLCompiler().compile("Name a landlocked country in Europe ending in a").spec
+    revised = replace(spec, type_constraints=("chemical_element",))
+
+    original = scheduler.retrieve(spec, time_budget_ms=10_000)
+    fresh = scheduler.retrieve(revised, time_budget_ms=10_000, use_cache=False)
+    assert fresh.candidates != original.candidates
+
+    edited = scheduler.retrieve(revised, time_budget_ms=10_000)
+    assert not edited.cache_hit
+    assert edited.candidates == fresh.candidates
+    assert scheduler.retrieve(revised, time_budget_ms=10_000).cache_hit
+    assert scheduler.retrieve(spec, time_budget_ms=10_000).candidates == original.candidates
