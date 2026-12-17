@@ -237,17 +237,22 @@ def cmd_acceptance(config: EngineConfig, out_dir: Path) -> int:
 
 
 def cmd_release(config: EngineConfig, out_dir: Path) -> int:
-    out_dir.mkdir(parents=True, exist_ok=True)
     acc_dir = config.artifacts_dir / "acceptance"
-    ver_report = config.artifacts_dir / "verify" / "verify_report.json"
-    neg_report = config.artifacts_dir / "verify" / "negative_controls.json"
-    if not ver_report.exists() or not neg_report.exists():
-        print("Missing verification outputs; run make verify first", file=sys.stderr)
+    verify_dir = config.artifacts_dir / "verify"
+    inputs = {
+        "acceptance_manifest.json": acc_dir / "manifest.json",
+        "evidence_index.json": acc_dir / "evidence_index.json",
+        "verify_report.json": verify_dir / "verify_report.json",
+        "negative_controls.json": verify_dir / "negative_controls.json",
+    }
+    missing = [source.name for source in inputs.values() if not source.is_file()]
+    if missing:
+        print("Missing release inputs: " + ", ".join(missing) +
+              "; run make acceptance and make verify first", file=sys.stderr)
         return 1
-    shutil.copy2(acc_dir / "manifest.json", out_dir / "acceptance_manifest.json")
-    shutil.copy2(acc_dir / "evidence_index.json", out_dir / "evidence_index.json")
-    shutil.copy2(ver_report, out_dir / "verify_report.json")
-    shutil.copy2(neg_report, out_dir / "negative_controls.json")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, source in inputs.items():
+        shutil.copy2(source, out_dir / name)
     print(f"Release evidence assembled in {out_dir}")
     return 0
 
