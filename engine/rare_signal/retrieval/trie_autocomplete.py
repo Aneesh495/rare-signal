@@ -36,6 +36,8 @@ class PrefixTrieIndex:
 
     def prefix_search(self, query: str, *, limit: int = 10) -> list[tuple[str, str]]:
         """Collect canonical entities matching normalized prefix."""
+        if limit <= 0:
+            return []
         key = fold_unicode(query, fold_roman=False)
         if not key:
             return []
@@ -62,6 +64,8 @@ class PrefixTrieIndex:
 
     def fuzzy_search(self, query: str, *, max_edits: int = 1, limit: int = 8) -> list[tuple[str, str, int]]:
         """Bounded Levenshtein search across Trie nodes up to max_edits."""
+        if limit <= 0:
+            return []
         target = fold_unicode(query, fold_roman=False)
         if not target:
             return []
