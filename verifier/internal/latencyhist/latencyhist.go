@@ -2,12 +2,13 @@ package latencyhist
 
 import (
 	"fmt"
+	"math"
 	"sort"
 
 	"github.com/Aneesh495/rare-signal/verifier/internal/bundle"
 )
 
-// QuantileSummary captures empirical latency order statistics over ranked responses.
+// QuantileSummary captures latency percentiles and the maximum over ranked responses.
 type QuantileSummary struct {
 	SampleCount int
 	P50Ms       float64
@@ -28,11 +29,9 @@ func ComputeAndVerifyLatencyQuantiles(b *bundle.Bundle, maxAllowedP95Ms float64)
 		vals[i] = s.Response.ElapsedMs
 	}
 	sort.Float64s(vals)
-	idx50 := (n - 1) / 2
-	idx95 := int(0.95 * float64(n-1))
 	sum.SampleCount = n
-	sum.P50Ms = vals[idx50]
-	sum.P95Ms = vals[idx95]
+	sum.P50Ms = percentile(vals, 0.50)
+	sum.P95Ms = percentile(vals, 0.95)
 	sum.MaxMs = vals[n-1]
 
 	if sum.P95Ms > maxAllowedP95Ms {
@@ -40,4 +39,11 @@ func ComputeAndVerifyLatencyQuantiles(b *bundle.Bundle, maxAllowedP95Ms float64)
 			"recomputed p95 latency=%.2fms exceeded limit %.2fms", sum.P95Ms, maxAllowedP95Ms)
 	}
 	return sum, "", nil
+}
+
+// percentile uses the same linear interpolation as the Python benchmark.
+func percentile(sorted []float64, fraction float64) float64 {
+	position := fraction * float64(len(sorted)-1)
+	lower, upper := int(position), int(math.Ceil(position))
+	return sorted[lower] + (position-float64(lower))*(sorted[upper]-sorted[lower])
 }
