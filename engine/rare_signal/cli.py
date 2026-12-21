@@ -102,13 +102,23 @@ def cmd_build_corpus(config: EngineConfig) -> int:
     return 0
 
 
+def _ensure_benchmark_dir(out_dir: Path) -> bool:
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        print(f"Cannot create benchmark output directory {out_dir}: {exc}", file=sys.stderr)
+        return False
+    return True
+
+
 def cmd_benchmark_retrieval(config: EngineConfig, output: Path | None = None) -> int:
+    out_dir = output if output is not None else config.artifacts_dir / "bench"
+    if not _ensure_benchmark_dir(out_dir):
+        return 1
     kb, prompts = _load_or_build_corpus(config)
     parts = partition_by_split(prompts)
     limit = 60 if config.profile == "fast" else 140
     report = run_retrieval_benchmark(kb, parts.test, limit=limit)
-    out_dir = output if output is not None else config.artifacts_dir / "bench"
-    out_dir.mkdir(parents=True, exist_ok=True)
     out_file = out_dir / "retrieval_bench.json"
     out_file.write_text(json.dumps(report.to_dict(), indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(
@@ -121,6 +131,9 @@ def cmd_benchmark_retrieval(config: EngineConfig, output: Path | None = None) ->
 
 
 def cmd_evaluate_rarity(config: EngineConfig, output: Path | None = None) -> int:
+    out_dir = output if output is not None else config.artifacts_dir / "bench"
+    if not _ensure_benchmark_dir(out_dir):
+        return 1
     kb, prompts = _load_or_build_corpus(config)
     corp_report = validate_corpus(kb, prompts)
     parts = partition_by_split(prompts)
@@ -131,8 +144,6 @@ def cmd_evaluate_rarity(config: EngineConfig, output: Path | None = None) -> int
         config,
         eval_limit=80 if config.profile == "fast" else None,
     )
-    out_dir = output if output is not None else config.artifacts_dir / "bench"
-    out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "rarity_eval.json").write_text(
         json.dumps(rarity_report.to_dict(), indent=2, sort_keys=True) + "\n",
         encoding="utf-8",

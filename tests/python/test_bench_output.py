@@ -1,5 +1,7 @@
 """Verify benchmark CLI destinations with reproducible lightweight reports."""
 
+from contextlib import redirect_stderr
+from io import StringIO
 import json
 import tempfile
 import unittest
@@ -61,3 +63,22 @@ class BenchOutputTest(unittest.TestCase):
         study = self.run_bench()
         self.assert_reports_in(self.config.artifacts_dir / "bench")
         self.assertEqual(study, self.root / "docs" / "study" / "rarity_editorial_study.md")
+
+    def test_blocked_output_is_rejected_before_loading_corpus(self):
+        output = self.root.parent / "existing file"
+        output.write_text("keep me", encoding="utf-8")
+        for command in ("bench", "benchmark-retrieval", "evaluate-rarity"):
+            with (
+                self.subTest(command=command),
+                patch.object(cli.EngineConfig, "from_repo", return_value=self.config),
+                patch.object(cli, "_load_or_build_corpus", side_effect=AssertionError("corpus loaded")),
+                redirect_stderr(StringIO()) as diagnostic,
+            ):
+                if command == "bench":
+                    result = cli.main([command, "--out", str(output)])
+                else:
+                    fn = getattr(cli, "cmd_" + command.replace("-", "_"))
+                    result = fn(self.config, output / "reports")
+                self.assertEqual(result, 1)
+                self.assertIn("Cannot create benchmark output directory", diagnostic.getvalue())
+                self.assertEqual(output.read_text(encoding="utf-8"), "keep me")
