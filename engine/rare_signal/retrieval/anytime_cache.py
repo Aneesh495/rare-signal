@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, fields, is_dataclass
+from itertools import chain
 import sys
 import threading
 import time
@@ -54,15 +55,42 @@ class AnytimeCache:
         self._expirations = 0
 
     @staticmethod
-    def _estimate_bytes(obj: Any) -> int:
-        # Approximate recursive byte footprint safely without heavy serialization overhead
-        if isinstance(obj, (bytes, str)):
-            return sys.getsizeof(obj)
-        if isinstance(obj, (list, tuple)):
-            return sys.getsizeof(obj) + sum(sys.getsizeof(x) for x in obj[:50])
-        if isinstance(obj, dict):
-            return sys.getsizeof(obj) + len(obj) * 128
-        return max(256, sys.getsizeof(obj))
+    def _estimate_bytes(obj: Any, limit: int) -> int:
+        # Estimate the reachable footprint of ordinary containers and the
+        # dataclass records used for retrieval results. Charge shared objects
+        # once per entry, stop once the budget is exceeded, and never recurse
+        # through Python's call stack. This is an estimate at insertion time,
+        # not a guarantee about subsequently mutated or opaque objects.
+        total = 0
+        seen: set[int] = set()
+        stack = [iter((obj,))]
+        while stack:
+            try:
+                item = next(stack[-1])
+            except StopIteration:
+                stack.pop()
+                continue
+            identity = id(item)
+            if identity in seen:
+                continue
+            seen.add(identity)
+            total += sys.getsizeof(item)
+            if total > limit:
+                return total
+            if isinstance(item, dict):
+                stack.append(chain.from_iterable(item.items()))
+            elif isinstance(item, (list, tuple, set, frozenset)):
+                stack.append(iter(item))
+            elif is_dataclass(item) and not isinstance(item, type):
+                total += max(0, 256 - sys.getsizeof(item))
+                if total > limit:
+                    return total
+                stack.append(iter(tuple(getattr(item, f.name) for f in fields(item))))
+            elif not isinstance(item, (bytes, str)):
+                total += max(0, 256 - sys.getsizeof(item))
+                if total > limit:
+                    return total
+        return total
 
     def get(self, key: str, revision_id: str) -> Any | None:
         now = time.monotonic()
@@ -83,7 +111,7 @@ class AnytimeCache:
 
     def put(self, key: str, value: Any, revision_id: str) -> None:
         now = time.monotonic()
-        size = self._estimate_bytes(value)
+        size = self._estimate_bytes(value, self.max_bytes)
         if size > self.max_bytes:
             return
         with self._lock:
