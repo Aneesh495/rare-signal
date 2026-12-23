@@ -73,7 +73,12 @@ class PrefixTrieIndex:
         init_row = list(range(m + 1))
         hits: dict[str, tuple[str, int]] = {}
 
-        def dfs(node: _TrieNode, ch: str, prev_row: list[int]) -> None:
+        # Preserve recursive depth-first visitation order without consuming
+        # the Python call stack on long canonical aliases.
+        pending = [(child, ch, init_row)
+                   for ch, child in reversed(self.root.children.items())]
+        while pending:
+            node, ch, prev_row = pending.pop()
             curr_row = [prev_row[0] + 1]
             for j in range(1, m + 1):
                 ins = curr_row[j - 1] + 1
@@ -89,11 +94,8 @@ class PrefixTrieIndex:
                         hits[cid] = (surf, dist)
 
             if min(curr_row) <= max_edits:
-                for next_ch, child in node.children.items():
-                    dfs(child, next_ch, curr_row)
-
-        for next_ch, child in self.root.children.items():
-            dfs(child, next_ch, init_row)
+                pending.extend((child, next_ch, curr_row)
+                               for next_ch, child in reversed(node.children.items()))
 
         ranked = [(cid, surf, dist) for cid, (surf, dist) in hits.items()]
         ranked.sort(key=lambda x: (x[2], x[0]))

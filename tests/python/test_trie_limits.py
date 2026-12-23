@@ -25,3 +25,18 @@ class TrieLimitsTest(unittest.TestCase):
                 self.assertEqual(index.fuzzy_search("cat", limit=limit), [])
         self.assertEqual(len(index.prefix_search("ca", limit=1)), 1)
         self.assertEqual(index.fuzzy_search("cat", limit=1), [("a", "cat", 0)])
+
+
+    def test_long_alias_fuzzy_search_uses_no_python_recursion(self):
+        word = "x" * 1200
+        entity = CanonicalEntity(
+            canonical_id="long", display_name=word, normalized_name=word,
+            entity_type="example", categories=(),
+            aliases=(AliasRecord(word, word),), attributes={},
+            corpus_frequency_pmw=1, contextual_familiarity=0.5,
+            editorial_memorability=0.5, type_rarity=0.5,
+            source_ref="test", source_license="test", revision_id="test",
+        )
+        index = PrefixTrieIndex([entity])
+        self.assertEqual(index.fuzzy_search(word[:-1], max_edits=1),
+                         [("long", word, 1)])
