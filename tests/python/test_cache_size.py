@@ -39,3 +39,12 @@ class CacheSizeTests(unittest.TestCase):
         cache.put("two", second, "rev")
         self.assertIsNone(cache.get("one", "rev"))
         self.assertIs(cache.get("two", "rev"), second)
+
+    def test_oversized_replacement_does_not_leave_old_value_visible(self):
+        cache = AnytimeCache(max_bytes=4096)
+        cache.put("key", b"old", "rev")
+        cache.put("other", b"unrelated", "rev")
+        cache.put("key", b"x" * 6000, "rev")
+        self.assertIsNone(cache.get("key", "rev"))
+        self.assertEqual(cache.get("other", "rev"), b"unrelated")
+        self.assertEqual(cache.stats().entries, 1)
