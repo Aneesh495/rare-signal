@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from itertools import groupby
 from dataclasses import dataclass
 from typing import Mapping, Sequence
 
@@ -40,6 +41,8 @@ class RRFEvalMetrics:
     recall_at_20: float
     eligible_top10_rate: float
     composite_score: float
+    tie_expected_mrr_at_20: float = 0.0
+    tied_query_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -52,13 +55,8 @@ class RRFTuningResult:
     top_trials: tuple[RRFEvalMetrics, ...]
 
 
-def score_rrf_ranking(
-    example: RRFTuningExample,
-    config: RRFConfig,
-    *,
-    top_k: int = 20,
-) -> list[str]:
-    """Rank canonical IDs for one query under a candidate RRF configuration."""
+def _score_rrf_items(example: RRFTuningExample, config: RRFConfig) -> list[tuple[str, float]]:
+    """Retain the fused scores before the deterministic identifier tie break."""
     weights = config.weight_map()
     k_val = max(1.0, config.rrf_k)
     fused: dict[str, float] = {}
@@ -83,8 +81,41 @@ def score_rrf_ranking(
             else:
                 fused[cid] -= 0.5 * config.eligibility_bonus
 
-    ordered = sorted(fused.items(), key=lambda item: (-item[1], item[0]))
-    return [cid for cid, _ in ordered[:top_k]]
+    return sorted(fused.items(), key=lambda item: (-item[1], item[0]))
+
+
+def score_rrf_ranking(example: RRFTuningExample, config: RRFConfig, *, top_k: int = 20) -> list[str]:
+    """Rank canonical IDs for one query under a candidate RRF configuration."""
+    return [cid for cid, _ in _score_rrf_items(example, config)[:top_k]]
+
+
+def tie_expected_rr(scored: Sequence[tuple[str, float]], relevant_ids: frozenset[str], cutoff: int) -> float:
+    """Expected RR under uniform permutations within exact fused-score ties.
+
+    Only the first tie block containing a relevant item can contribute. The
+    recurrence is the probability of drawing no relevant item so far, followed
+    by drawing one at the next rank. Keep the full boundary tie block even when
+    it crosses the cutoff. The operational ID-based ranking is unchanged.
+    """
+    offset = 0
+    for _, group in groupby(scored, key=lambda item: item[1]):
+        items = list(group)
+        if offset >= cutoff:
+            return 0.0
+        hits = sum(cid in relevant_ids for cid, _ in items)
+        size = len(items)
+        if hits:
+            survival = 1.0
+            terms = []
+            for j in range(min(size, cutoff - offset)):
+                remaining = size - j
+                terms.append(survival * hits / remaining / (offset + j + 1))
+                if remaining == hits:
+                    break
+                survival *= (remaining - hits) / remaining
+            return math.fsum(terms)
+        offset += size
+    return 0.0
 
 
 def evaluate_rrf_config(
@@ -106,9 +137,12 @@ def evaluate_rrf_config(
     mrr_sum = 0.0
     recall_sum = 0.0
     elig_top10_sum = 0.0
+    tie_rr_sum = 0.0
+    tied_queries = 0
 
     for ex in examples:
-        ranked = score_rrf_ranking(ex, config, top_k=20)
+        scored = _score_rrf_items(ex, config)
+        ranked = [cid for cid, _ in scored[:20]]
         rel = ex.relevant_ids
         if not rel:
             continue
@@ -119,6 +153,8 @@ def evaluate_rrf_config(
                 rr = 1.0 / float(idx + 1)
                 break
         mrr_sum += rr
+        tie_rr_sum += tie_expected_rr(scored, rel, 20)
+        tied_queries += any(a[1] == b[1] for a, b in zip(scored[:20], scored[1:21]))
 
         # NDCG@10 (binary relevance)
         top10 = ranked[:10]
@@ -154,6 +190,8 @@ def evaluate_rrf_config(
         recall_at_20=round(rec, 6),
         eligible_top10_rate=round(elig_rate, 6),
         composite_score=round(composite, 6),
+        tie_expected_mrr_at_20=round(tie_rr_sum / n, 6),
+        tied_query_count=tied_queries,
     )
 
 
