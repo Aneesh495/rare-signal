@@ -46,3 +46,11 @@ minimum and maximum hit rate and the expectation for uniformly choosing
 the retained members. The actual policy recommendation and existing recall
 are unchanged; this diagnoses dependence on tie order, not uncertainty in
 calibration or retrieval.
+
+For a bounded local JSON array of prompt keys, run
+`python -m rare_signal.eval.cache_locality trace.json --capacities 1 4 16 64`.
+It replays the actual retrieval LRU cache against the given key order,
+a grouped order and a seeded shuffle with identical key frequencies.
+Constant payloads, fixed revision, long TTL and nonbinding byte budget
+isolate entry-count locality. It does not execute retrieval/model requests
+or estimate end-to-end latency.
