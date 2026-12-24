@@ -111,7 +111,7 @@ class AnytimeCache:
 
     def put(self, key: str, value: Any, revision_id: str) -> None:
         now = time.monotonic()
-        size = self._estimate_bytes(value, self.max_bytes)
+        size = self._estimate_bytes((key, revision_id, value), self.max_bytes)
         with self._lock:
             if key in self._store:
                 old = self._store.pop(key)
