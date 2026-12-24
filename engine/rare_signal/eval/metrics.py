@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import comb
+from math import comb, fsum
 
 import numpy as np
 
@@ -32,6 +32,7 @@ class ModelEvaluationSummary:
     unknown_prediction_accuracy: float
     per_category_realized_score: dict[str, float]
     top_recall_tie_sensitivity: dict[str, dict[str, float]]
+    category_composition: dict
 
 
 def editorial_cutoff_ties(candidates, relevant, k):
@@ -59,6 +60,31 @@ def editorial_cutoff_ties(candidates, relevant, k):
     misses = count-hits
     return dict(minimum=int(takes > misses), maximum=int(hits > 0),
                 uniform_expected=1.0-comb(misses,takes)/comb(count,takes))
+
+
+def category_composition(scores):
+    """Report prompt-weighted and equal-category scores on observed support.
+
+    Equal weighting standardizes the mixture of supported prompt categories;
+    it does not extrapolate to missing categories or change model predictions.
+    """
+    total = 0
+    sums = []
+    categories = {}
+    means = []
+    for category, values in sorted(scores.items()):
+        count = len(values)
+        subtotal = fsum(values)
+        mean = subtotal / count if count else None
+        categories[category] = {"support": count, "mean": mean}
+        if count:
+            total += count
+            sums.append(subtotal)
+            means.append(mean)
+    return {"categories": categories,
+            "prompt_weighted_score": fsum(sums) / total if total else None,
+            "category_equal_score": fsum(means) / len(means) if means else None,
+            "supported_categories": len(means)}
 
 
 def score_policy_responses(
@@ -162,6 +188,7 @@ def score_policy_responses(
         interval_coverage_90=cov,
         unknown_prediction_accuracy=round(sum(unknown_correct) / max(1, len(unknown_correct)), 4),
         per_category_realized_score=per_cat,
+        category_composition=category_composition(cat_scores),
         top_recall_tie_sensitivity={
             str(k): {field: round(sum(item[field] for item in entries)/max(len(entries),1),4)
                      for field in ("minimum","maximum","uniform_expected")}
