@@ -38,3 +38,11 @@ Open `http://127.0.0.1:8765` in Chromium/Firefox/Safari to explore the 5 workspa
 - Operations & Triage Runbook: [`docs/runbooks/failure_runbook.md`](docs/runbooks/failure_runbook.md)
 - Public Build Status: [`BUILD_STATUS.md`](BUILD_STATUS.md)
 - Dependency & Originality Inventory: [`INVENTORY.md`](INVENTORY.md)
+
+Evaluation summaries expose `top_recall_tie_sensitivity` alongside the
+existing deterministic recall. For a cutoff intersecting a contiguous block
+with exactly equal policy utility and acceptance, the report gives the
+minimum and maximum hit rate and the expectation for uniformly choosing
+the retained members. The actual policy recommendation and existing recall
+are unchanged; this diagnoses dependence on tie order, not uncertainty in
+calibration or retrieval.

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import comb
 
 import numpy as np
 
@@ -30,6 +31,34 @@ class ModelEvaluationSummary:
     interval_coverage_90: float
     unknown_prediction_accuracy: float
     per_category_realized_score: dict[str, float]
+    top_recall_tie_sensitivity: dict[str, dict[str, float]]
+
+
+def editorial_cutoff_ties(candidates, relevant, k):
+    """Hit-at-k sensitivity for a contiguous equal-utility/acceptance cutoff block.
+
+    Keep the actual policy order outside the block. The uniform expectation
+    describes random tie-breaking, not a calibrated probability of correctness.
+    """
+    if k < 1:
+        raise ValueError("k must be positive")
+    if not candidates:
+        return dict(minimum=0, maximum=0, uniform_expected=0.0)
+    k = min(k, len(candidates))
+    key = lambda c: (c.policy_utility, c.p_accepted)
+    cutoff = key(candidates[k-1])
+    lo, hi = k-1, k
+    while lo and key(candidates[lo-1]) == cutoff:
+        lo -= 1
+    while hi < len(candidates) and key(candidates[hi]) == cutoff:
+        hi += 1
+    if any(c.canonical_id in relevant for c in candidates[:lo]):
+        return dict(minimum=1, maximum=1, uniform_expected=1.0)
+    takes, count = k-lo, hi-lo
+    hits = sum(c.canonical_id in relevant for c in candidates[lo:hi])
+    misses = count-hits
+    return dict(minimum=int(takes > misses), maximum=int(hits > 0),
+                uniform_expected=1.0-comb(misses,takes)/comb(count,takes))
 
 
 def score_policy_responses(
@@ -45,6 +74,7 @@ def score_policy_responses(
     top_at_1: list[float] = []
     top_at_3: list[float] = []
     top_at_5: list[float] = []
+    tied = {k: [] for k in (1, 3, 5)}
 
     p_acc_all: list[float] = []
     y_acc_all: list[float] = []
@@ -88,6 +118,10 @@ def score_policy_responses(
             top_at_3.append(1.0 if any(cid in top_set for cid in ranked_ids[:3]) else 0.0)
             top_at_5.append(1.0 if any(cid in top_set for cid in ranked_ids[:5]) else 0.0)
 
+        for k in tied:
+            tied[k].append(editorial_cutoff_ties(resp.candidates if rec is not None else (),
+                                                  set(prompt.top_editorial_ids), k))
+
         # Collect candidate-level calibration observations
         for cand in resp.candidates[:12]:
             is_v = 1.0 if cand.canonical_id in prompt.expected_answer_ids else 0.0
@@ -128,4 +162,9 @@ def score_policy_responses(
         interval_coverage_90=cov,
         unknown_prediction_accuracy=round(sum(unknown_correct) / max(1, len(unknown_correct)), 4),
         per_category_realized_score=per_cat,
+        top_recall_tie_sensitivity={
+            str(k): {field: round(sum(item[field] for item in entries)/max(len(entries),1),4)
+                     for field in ("minimum","maximum","uniform_expected")}
+            for k, entries in tied.items()
+        },
     )
