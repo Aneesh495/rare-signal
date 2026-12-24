@@ -1,12 +1,14 @@
 """Category-conditioned Mondrian split conformal prediction sets for ordinal rarity tiers.
 
-Provides finite-sample marginal validity guarantees per trivia category without
-assuming homogeneous label difficulty across disparate domains like Geography vs Science.
+Uses exact finite-sample ranks per category under exchangeability. Sparse or
+unknown categories return the full bounded tier set instead of borrowing an
+unverified category-conditional guarantee.
 """
 
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 from dataclasses import dataclass
 from typing import Sequence
 
@@ -34,15 +36,20 @@ class CategoryConformalCalibration:
     score_quantile: float
     empirical_coverage: float
     mean_set_size: float
+    calibration_mode: str = "category-rank"
 
 
 class MondrianConformalTierPredictor:
     """Mondrian split-conformal predictor partitioned by prompt category."""
 
     def __init__(self, *, alpha: float = 0.10, min_category_samples: int = 12) -> None:
+        if not math.isfinite(alpha) or not 0 < alpha < 1:
+            raise ValueError("alpha must be finite and in (0,1)")
+        if isinstance(min_category_samples, bool) or not isinstance(min_category_samples, int) or min_category_samples < 1:
+            raise ValueError("min_category_samples must be a positive integer")
         self.alpha = alpha
         self.min_category_samples = min_category_samples
-        self.global_quantile: float = 0.85
+        self.global_quantile: float = 1.0
         self.category_quantiles: dict[str, float] = {}
         self.category_stats: dict[str, CategoryConformalCalibration] = {}
 
@@ -57,11 +64,14 @@ class MondrianConformalTierPredictor:
 
     @staticmethod
     def _finite_sample_quantile(scores: np.ndarray, alpha: float) -> float:
-        n = len(scores)
-        if n == 0:
-            return 0.90
-        q_level = min(1.0, max(0.0, math.ceil((n + 1) * (1.0 - alpha)) / n))
-        return float(np.quantile(scores, q_level, method="higher" if hasattr(np, "quantile") else "linear"))
+        values = np.asarray(scores, dtype=np.float64)
+        if values.ndim != 1 or not np.isfinite(values).all() or np.any((values < 0) | (values > 1)):
+            raise ValueError("nonconformity scores must be finite in [0,1]")
+        if not math.isfinite(alpha) or not 0 < alpha < 1:
+            raise ValueError("alpha must be finite and in (0,1)")
+        n = len(values)
+        rank = math.ceil((n + 1) * (1 - Fraction(str(alpha))))
+        return 1.0 if rank > n else float(np.partition(values, rank - 1)[rank - 1])
 
     def fit(
         self,
@@ -71,6 +81,9 @@ class MondrianConformalTierPredictor:
     ) -> dict[str, CategoryConformalCalibration]:
         """Calibrate nonconformity cutoffs globally and per category on held-out split."""
         if len(cal_tiers_1based) == 0:
+            self.global_quantile = 1.0
+            self.category_quantiles.clear()
+            self.category_stats.clear()
             return {}
 
         all_scores = self._nonconformity_scores(cal_probs, cal_tiers_1based)
@@ -84,13 +97,13 @@ class MondrianConformalTierPredictor:
         self.category_stats.clear()
         for cat, indices in sorted(by_cat.items()):
             sub_scores = all_scores[indices]
-            if len(indices) >= self.min_category_samples:
-                q_cat = self._finite_sample_quantile(sub_scores, self.alpha)
+            rank = math.ceil((len(indices) + 1) * (1 - Fraction(str(self.alpha))))
+            if len(indices) < self.min_category_samples:
+                q_cat, mode = 1.0, "full-set-scarce"
+            elif rank > len(indices):
+                q_cat, mode = 1.0, "full-set-rank-unsupported"
             else:
-                # Shrink scarce categories smoothly toward the global conformal cutoff
-                weight = len(indices) / float(self.min_category_samples)
-                q_local = self._finite_sample_quantile(sub_scores, self.alpha)
-                q_cat = weight * q_local + (1.0 - weight) * self.global_quantile
+                q_cat, mode = self._finite_sample_quantile(sub_scores, self.alpha), "category-rank"
             self.category_quantiles[cat] = q_cat
 
             # Measure empirical in-sample calibration coverage & average set cardinality
@@ -108,6 +121,7 @@ class MondrianConformalTierPredictor:
                 score_quantile=round(q_cat, 6),
                 empirical_coverage=round(covered / n_cat, 4),
                 mean_set_size=round(set_sizes / n_cat, 3),
+                calibration_mode=mode,
             )
         return dict(self.category_stats)
 
@@ -118,7 +132,7 @@ class MondrianConformalTierPredictor:
         tier_probs_1d: Sequence[float] | np.ndarray,
     ) -> ConformalTierSet:
         """Construct the minimal conformal tier subset satisfying nonconformity threshold."""
-        q_thr = self.category_quantiles.get(category, self.global_quantile)
+        q_thr = self.category_quantiles.get(category, 1.0)
         p = np.asarray(tier_probs_1d, dtype=np.float64)
         tiers = [t + 1 for t in range(len(p)) if (1.0 - float(p[t])) <= q_thr + 1e-9]
         if not tiers and len(p) > 0:
