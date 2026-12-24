@@ -48,3 +48,19 @@ class CacheSizeTests(unittest.TestCase):
         self.assertIsNone(cache.get("key", "rev"))
         self.assertEqual(cache.get("other", "rev"), b"unrelated")
         self.assertEqual(cache.stats().entries, 1)
+
+    def test_oversized_key_is_not_admitted_or_allowed_to_evict(self):
+        cache = AnytimeCache(max_bytes=4096)
+        cache.put("small", b"keep", "rev")
+        big_key = "x" * 8000
+        cache.put(big_key, b"small", "rev")
+        self.assertIsNone(cache.get(big_key, "rev"))
+        self.assertEqual(cache.get("small", "rev"), b"keep")
+        self.assertEqual(cache.stats().entries, 1)
+
+    def test_revision_identifier_and_key_are_charged(self):
+        cache = AnytimeCache(max_bytes=4096)
+        cache.put("key", b"small", "r" * 8000)
+        self.assertEqual(cache.stats().entries, 0)
+        cache.put("k" * 1500, b"v", "r" * 1500)
+        self.assertGreaterEqual(cache.stats().total_bytes, 3000)
