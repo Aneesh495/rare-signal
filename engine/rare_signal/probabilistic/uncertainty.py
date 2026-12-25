@@ -13,14 +13,22 @@ def compute_credible_interval(
     *,
     z_score: float = 1.645,  # 90% normal-approx interval on logit scale
 ) -> tuple[float, float]:
-    """Compute asymmetric logit-space credible interval clamped to [0.001, 0.999]."""
+    """Compute an asymmetric logit-space interval bounded by [0, 1]."""
+    if (not all(math.isfinite(v) for v in (mean_prob, std_prob, z_score))
+            or not 0 <= mean_prob <= 1 or std_prob < 0 or z_score < 0):
+        raise ValueError("interval requires a finite probability and nonnegative finite scales")
     p = max(0.002, min(0.998, mean_prob))
     s = max(0.01, std_prob)
     logit_p = math.log(p / (1.0 - p))
     # Delta method std on logit scale: s / (p*(1-p))
     logit_std = min(2.2, s / max(0.04, p * (1.0 - p)))
-    lo = 1.0 / (1.0 + math.exp(-(logit_p - z_score * logit_std)))
-    hi = 1.0 / (1.0 + math.exp(-(logit_p + z_score * logit_std)))
+    def sigmoid(x: float) -> float:
+        if x >= 0:
+            return 1.0 / (1.0 + math.exp(-x))
+        ex = math.exp(x)
+        return ex / (1.0 + ex)
+    lo = sigmoid(logit_p - z_score * logit_std)
+    hi = sigmoid(logit_p + z_score * logit_std)
     return round(lo, 4), round(hi, 4)
 
 
