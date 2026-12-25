@@ -46,6 +46,16 @@ def compute_brier_decomposition(
     n_bins: int = 10,
 ) -> BrierDecomposition:
     """Compute binned reliability diagram and Murphy Brier decomposition."""
+    probs, labels = np.asarray(probs), np.asarray(labels)
+    if (isinstance(n_bins, (bool, np.bool_)) or not isinstance(n_bins, (int, np.integer))
+            or n_bins < 1):
+        raise ValueError("n_bins must be a positive integer")
+    if (probs.ndim != 1 or labels.ndim != 1 or probs.shape != labels.shape
+            or probs.dtype.kind not in "biuf" or labels.dtype.kind not in "biuf"
+            or not np.isfinite(probs).all() or np.any((probs < 0) | (probs > 1))
+            or not np.isin(labels, [0, 1]).all()):
+        raise ValueError("expected matching finite probabilities in [0,1] and binary labels")
+    probs, labels = probs.astype(np.float64), labels.astype(np.float64)
     n = len(probs)
     if n == 0:
         return BrierDecomposition(0.0, 0.0, 0.0, 0.0, 0.0, ())
