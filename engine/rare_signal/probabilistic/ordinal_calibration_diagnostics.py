@@ -49,12 +49,14 @@ def compute_ordinal_diagnostics(
             if true_tiers_1based[i] == true_tiers_1based[j]:
                 continue
             comparable += 1.0
-            if (true_tiers_1based[i] > true_tiers_1based[j] and exp_tier[i] > exp_tier[j]) or (
+            # Apply the declared numerical tie rule before testing order:
+            # near-equal predictions contribute half in either direction.
+            if abs(exp_tier[i] - exp_tier[j]) < 1e-9:
+                concordant += 0.5
+            elif (true_tiers_1based[i] > true_tiers_1based[j] and exp_tier[i] > exp_tier[j]) or (
                 true_tiers_1based[i] < true_tiers_1based[j] and exp_tier[i] < exp_tier[j]
             ):
                 concordant += 1.0
-            elif abs(exp_tier[i] - exp_tier[j]) < 1e-9:
-                concordant += 0.5
     c_idx = (concordant / comparable) if comparable > 0 else 0.5
 
     # Simple least-squares slope of realized tier vs predicted expected tier
