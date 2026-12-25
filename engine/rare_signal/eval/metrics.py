@@ -94,6 +94,8 @@ def score_policy_responses(
     rules: ScoringRules,
 ) -> ModelEvaluationSummary:
     """Compute realized score, validity, top recall, calibration, and unknown metrics."""
+    if len(prompts) != len(responses):
+        raise ValueError("Prompt and response counts must match")
     exp_scores: list[float] = []
     real_scores: list[float] = []
     valid_hits: list[float] = []
@@ -111,7 +113,7 @@ def score_policy_responses(
     unknown_correct: list[float] = []
     cat_scores: dict[str, list[float]] = {}
 
-    for prompt, resp in zip(prompts, responses):
+    for prompt, resp in zip(prompts, responses, strict=True):
         if prompt.has_zero_valid_answers:
             unknown_correct.append(1.0 if resp.unknown_prediction else 0.0)
             continue
