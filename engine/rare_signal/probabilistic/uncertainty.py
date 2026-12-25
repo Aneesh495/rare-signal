@@ -29,10 +29,18 @@ def empirical_interval_coverage(
     observed_rates: np.ndarray,
 ) -> float:
     """Measure empirical coverage of predicted probability intervals against empirical targets."""
-    if not intervals or len(observed_rates) == 0:
+    observations = np.asarray(observed_rates, dtype=np.float64)
+    if observations.ndim != 1 or len(intervals) != observations.size:
+        raise ValueError("interval and observation counts must match on one axis")
+    if observations.size == 0:
         return 0.0
-    hits = 0
-    for (lo, hi), obs in zip(intervals, observed_rates):
-        if lo - 1e-6 <= float(obs) <= hi + 1e-6:
-            hits += 1
-    return round(hits / len(intervals), 4)
+    bounds = np.asarray(intervals, dtype=np.float64)
+    if bounds.shape != (observations.size, 2):
+        raise ValueError("each interval must have two probability bounds")
+    if (not np.isfinite(bounds).all() or not np.isfinite(observations).all()
+            or np.any((bounds < 0) | (bounds > 1))
+            or np.any((observations < 0) | (observations > 1))
+            or np.any(bounds[:, 0] > bounds[:, 1])):
+        raise ValueError("coverage requires finite ordered probability bounds and observations")
+    hits = (bounds[:, 0] - 1e-6 <= observations) & (observations <= bounds[:, 1] + 1e-6)
+    return round(float(np.mean(hits)), 4)
