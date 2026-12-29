@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rare Signal | Ranking replay</title><link rel="stylesheet" href="./style.css"></head>
+<body><main><header><span class="eyebrow">RARE SIGNAL / RESEARCH REPLAY</span><h1>Which rare answer?</h1>
+<p>Explore an actual offline Python ranker and its captured synthetic round. No live model, real wager, or external trivia service runs here.</p></header>
+<section class="prompt"><span class="eyebrow">FIXED GEOGRAPHY PROMPT</span><h2 id="prompt">Loading the native capture...</h2>
+<p>Two policy objectives, one recorded prompt. Rows show the approved geography subset in their original native order, with original rank numbers.</p></section>
+<section aria-labelledby="ranking-title"><h2 id="ranking-title">1. Compare objectives</h2>
+<div class="actions"><button type="button" id="top" aria-pressed="true">Top-tier probability</button><button id="expected" type="button" aria-pressed="false">Expected points</button></div>
+<p id="rec" role="status"></p><div id="ranking"></div>
+<p class="quiet">Conditional estimates from the native demo, not measured accuracy or guaranteed outcomes.</p></section>
+<section><h2>2. Inspect captured reveal</h2><p>Each step replays evidence already produced by the native research game. This public replay does not hide the underlying data.</p>
+<div class="actions"><button id="seal" type="button">Sealed submission</button><button id="reveal" type="button">Reveal and adjudication</button></div><div id="stage" aria-live="polite"></div>
+</section><section><h2>3. Native provenance</h2><p>Output fingerprint and exact source:</p><dl><dt>Original native output SHA-256</dt><dd id="digest"></dd><dt>Source commit</dt><dd id="commit"></dd></dl><a id="download" href="./capture.json" download>Download allowlisted replay JSON</a></section>
+<p id="error" role="alert" hidden></p></main><script src="./app.js" defer></script></body></html>

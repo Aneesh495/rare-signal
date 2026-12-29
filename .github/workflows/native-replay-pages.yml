@@ -1,0 +1,84 @@
+name: Rare Signal native replay Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  native-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install . pytest
+      - run: python -m pytest -q
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: verifier/go.mod
+      - run: go test ./...
+        working-directory: verifier
+      - run: |
+          mkdir build-replay
+          cp pages-replay/index.html pages-replay/style.css pages-replay/app.js build-replay/
+          python -m rare_signal.pages_replay build-replay/capture.json
+          npm install --prefix pages-replay --no-save playwright@1.58.2
+          cd pages-replay
+          npx playwright install --with-deps chromium
+          cd ..
+          python -m http.server 8173 --directory build-replay >/tmp/rare-signal-pages.log 2>&1 &
+          for n in $(seq 1 20); do curl -fsS http://localhost:8173/ >/dev/null && break; sleep 1; done
+          node pages-replay/check.mjs build-replay/capture.json http://localhost:8173/
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push'
+        with:
+          path: build-replay
+      - uses: actions/upload-artifact@v4
+        with:
+          name: replay-browser-receipt
+          path: build-replay/capture.json
+  deploy:
+    if: github.event_name == 'push'
+    needs: native-browser
+    permissions:
+      pages: write
+      id-token: write
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+  production-browser:
+    if: github.event_name == 'push'
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: replay-browser-receipt
+          path: build-replay
+      - run: |
+          npm install --prefix pages-replay --no-save playwright@1.58.2
+          cd pages-replay && npx playwright install --with-deps chromium && cd ..
+          for n in $(seq 1 25); do curl -fsS https://aneesh495.github.io/rare-signal/capture.json -o /tmp/live.json && cmp -s build-replay/capture.json /tmp/live.json && break; sleep 5; done
+          cmp build-replay/capture.json /tmp/live.json
+          node pages-replay/check.mjs build-replay/capture.json https://aneesh495.github.io/rare-signal/
