@@ -34,3 +34,12 @@ def test_subset_preserves_original_rank_and_omits_raw_evidence():
 def test_invalid_probabilities_fail_closed():
     with pytest.raises(AssertionError):
         select_policy(policy([row("Mali", [0.9] * 5)]))
+
+
+def test_actual_fast_profile_fallback_keeps_country_only_subset():
+    from rare_signal.pages_replay import ALLOWED_BY_PROMPT
+
+    allowed = ALLOWED_BY_PROMPT["Name a country ending in ia"]
+    selected = select_policy(policy([row("Micronesia"), row("Mali"), row("Algeria")]), allowed)
+    assert [entry["rank"] for entry in selected["rows"]] == [1, 3]
+    assert selected["recommendation"] == "Micronesia"

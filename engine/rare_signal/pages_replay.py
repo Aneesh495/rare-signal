@@ -7,14 +7,18 @@ import subprocess
 import sys
 import tempfile
 
-ALLOWED = {"Burundi", "Eswatini", "Malawi", "Mali"}
+ALLOWED_BY_PROMPT = {
+    "Name a landlocked country in Africa ending in i": {"Burundi", "Eswatini", "Malawi", "Mali"},
+    "Name a country ending in ia": {"Algeria", "Micronesia", "Mauritania", "Saint Lucia"},
+}
+ALLOWED = ALLOWED_BY_PROMPT["Name a landlocked country in Africa ending in i"]
 
 
-def select_policy(value):
+def select_policy(value, allowed=ALLOWED):
     rows = []
     for rank, candidate in enumerate(value["candidates"], start=1):
         name = candidate["exact_answer_string"]
-        if name not in ALLOWED:
+        if name not in allowed:
             continue
         probabilities = candidate["p_tier_given_accepted"]
         assert len(probabilities) == 5
@@ -37,7 +41,7 @@ def select_policy(value):
     return {
         "objective": value["objective"],
         "model": value["model_name"],
-        "recommendation": name if name in ALLOWED else None,
+        "recommendation": name if name in allowed else None,
         "unknown_prediction": value["unknown_prediction"],
         "rows": rows,
     }
@@ -52,10 +56,11 @@ def capture(source):
         original = (pathlib.Path(tmp) / "demo_output.json").read_bytes()
     data = json.loads(original)
     prompt = data["prompt"]
-    assert prompt["prompt_text"] == "Name a landlocked country in Africa ending in i"
+    assert prompt["prompt_text"] in ALLOWED_BY_PROMPT
+    allowed = ALLOWED_BY_PROMPT[prompt["prompt_text"]]
     assert prompt["category"] == "Geography"
-    top = select_policy(data["ranked_top_tier_mode"])
-    expected = select_policy(data["ranked_expected_points_mode"])
+    top = select_policy(data["ranked_top_tier_mode"], allowed)
+    expected = select_policy(data["ranked_expected_points_mode"], allowed)
     assert top["objective"] == "top_tier" and expected["objective"] == "expected_points"
     sealed = data["blind_submission_pre_reveal"]
     after = data["post_reveal_round"]
@@ -69,7 +74,7 @@ def capture(source):
     assert sealed["decision_timestamp_utc"] == revealed["decision_timestamp_utc"]
     assert sealed["decision_timestamp_utc"] <= revealed["reveal_timestamp_utc"]
     assert revealed["reveal_timestamp_utc"] <= adj["timestamp_utc"]
-    assert ev["resolved_display_name"] in ALLOWED
+    assert ev["resolved_display_name"] in allowed
     assert ev["resolved_canonical_id"] == adj["canonical_id"]
     assert adj["action"] == "override_tier" and adj["new_tier"] == ev["tier"]
     assert ev["accepted"] and not ev["timed_out"]
