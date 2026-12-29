@@ -1,0 +1,3 @@
+# Rare Signal native replay
+
+This Pages view captures the original Python fast-profile geography demo during CI and exposes only its allowlisted country ranking rows and synthetic round metadata. It is a retrospective replay, not an online trivia service, secure blind round, or a measured probability of winning. The native output fingerprint refers to the complete local demo output; only its selected subset is published. Reproduce from a checkout using `python -m pip install .` then `python -m rare_signal.pages_replay capture.json`; a new execution uses its own timestamps and fingerprint. The original `python -m rare_signal.cli demo --profile fast` remains unchanged.
