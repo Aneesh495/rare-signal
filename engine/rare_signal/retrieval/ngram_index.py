@@ -19,6 +19,8 @@ class CharNgramIndex:
     """Character trigram similarity index across canonical names and aliases."""
 
     def __init__(self, entities: list[CanonicalEntity], *, n: int = 3) -> None:
+        if not isinstance(n, int) or isinstance(n, bool) or n <= 0:
+            raise ValueError("n must be a positive integer")
         self.n = n
         self._inverted: dict[str, list[tuple[str, str, set[str]]]] = {}
         self._surfaces: list[tuple[str, str, set[str]]] = []
@@ -38,6 +40,8 @@ class CharNgramIndex:
 
     def query(self, surface_text: str, *, top_k: int = 40) -> list[tuple[str, str, float]]:
         """Return (canonical_id, matched_surface, similarity) sorted descending."""
+        if top_k <= 0:
+            return []
         folded = fold_unicode(surface_text, fold_roman=False)
         if not folded:
             return []
@@ -61,11 +65,14 @@ class CharNgramIndex:
             if norm_s.startswith(folded):
                 cosine = min(1.0, cosine + 0.25)
             prev = scored.get(cid)
-            if prev is None or cosine > prev[1]:
-                scored[cid] = (raw_surf, round(cosine, 6))
+            # Compare unrounded scores; rounded comparisons make otherwise
+            # equal aliases depend on hash iteration and insertion order.
+            if (prev is None or cosine > prev[1]
+                    or (cosine == prev[1] and raw_surf < prev[0])):
+                scored[cid] = (raw_surf, cosine)
 
         ranked = [
-            (cid, surf, sim) for cid, (surf, sim) in scored.items()
+            (cid, surf, round(sim, 6)) for cid, (surf, sim) in scored.items()
         ]
         ranked.sort(key=lambda x: (-x[2], x[0]))
         return ranked[:top_k]
